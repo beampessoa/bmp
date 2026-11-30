@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1a">
+<title>Atalhos do iPhone · Ciclo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: guia calmo, um passo por linha, sem jargão.
+   IDEA: um manual de bolso; cada receita abre e fecha para não cansar a vista.
+   PICTURE: três cartões dos tipos de atalho e as receitas numeradas.
+   COLOUR and TYPE: índigo sóbrio do Ciclo; Sora nos títulos, Inter no texto.
+   LAYOUT: uma coluna, receitas em sanfona. */
+:root{color-scheme:dark;--bg:#0b0a1a;--bg2:#16142c;--card:rgba(255,255,255,.05);--card2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--ink:#f3f1ff;--mute:#a19dc4;--palha:#f5c451;--azul:#4d7cff;--roxo:#b65cff;--verde:#3ddc97}
+@media(prefers-color-scheme:light){body{background:var(--bg)!important}:root{color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.85);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;background:linear-gradient(180deg,var(--bg2) 0,var(--bg) 420px) no-repeat,var(--bg);padding:calc(24px + env(safe-area-inset-top)) 16px 48px}
+main{max-width:640px;margin:0 auto}
+h1{font:800 clamp(30px,8vw,40px)/1.1 Sora,sans-serif;margin:0 0 10px;text-wrap:balance}
+h2{font:700 22px/1.2 Sora,sans-serif;margin:34px 0 12px}
+p{margin:0 0 12px}.mute{color:var(--mute)}
+.tipos{display:grid;gap:10px}
+.tipo{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.tipo .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:800 18px Sora,sans-serif;color:#0b0a1a}
+.tipo b{display:block;font-size:17px}.tipo span{color:var(--mute);font-size:15px}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:10px 0;padding:0 16px}
+summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;min-height:64px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary .n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font:700 15px Sora,sans-serif}
+summary small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+details[open] summary{border-bottom:1px solid var(--line)}
+ol{margin:12px 0 14px;padding-left:22px}ol li{margin:8px 0}
+code{font:600 14px ui-monospace,Menlo,monospace;background:var(--card2);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.nota{font-size:14px;color:var(--mute);border-left:0;background:var(--card2);border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.fim{margin-top:34px;padding:20px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.fim b{display:block;font:700 20px/1.3 Sora,sans-serif;margin-bottom:6px}
+a{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;background:var(--azul);color:#fff;font-weight:600;text-decoration:none;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Atalhos do iPhone: o Ciclo trabalhando sozinho</h1>
+  <p class="mute">Com três atalhos, o app abre quando o alarme toca, recebe sono, passos e ciclo menstrual do app Saúde e lembra do remédio. Você monta uma vez e esquece.</p>
+
+  <h2>Os tipos de atalho</h2>
+  <div class="tipos">
+    <div class="tipo"><div class="ic" style="background:var(--palha)">1</div><div><b>Atalho</b><span>Uma sequência de ações que você roda com um toque: na tela de início, no widget, pela Siri, tocando duas vezes atrás do iPhone ou no Apple Watch.</span></div></div>
+    <div class="tipo"><div class="ic" style="background:var(--azul)">2</div><div><b>Automação pessoal</b><span>Roda sozinha quando algo acontece: o alarme para, chega uma hora do dia, você chega em casa, abre um app, liga um Foco ou coloca o celular para carregar. Fica só no aparelho em que foi criada.</span></div></div>
+    <div class="tipo"><div class="ic" style="background:var(--verde)">3</div><div><b>Atalho compartilhado</b><span>Alguém manda um link do iCloud, você abre e toca em Adicionar Atalho. Automações não vão por link: cada pessoa cria a sua.</span></div></div>
+  </div>
+
+  <h2>Kit do Ciclo, passo a passo</h2>
+
+  <details open>
+    <summary><span class="n">1</span><span>Abrir o Ciclo quando o alarme parar<small>Automação pessoal, 2 minutos</small></span></summary>
+    <ol>
+      <li>Abra o app <b>Atalhos</b> e toque na aba <b>Automação</b>.</li>
+      <li>Toque em <b>+</b> (ou Nova Automação) e escolha <b>Alarme</b>.</li>
+      <li>Marque <b>For Interrompido</b> e escolha o alarme de acordar.</li>
+      <li>Marque <b>Executar Imediatamente</b>, para não pedir confirmação.</li>
+      <li>Toque em <b>Nova Automação em Branco</b>, busque a ação <b>Abrir URLs</b> e cole <code>https://bmp.dev.br/estudos#hoje</code>.</li>
+      <li>Salve e teste com um alarme para daqui a 2 minutos.</li>
+    </ol>
+  </details>
+
+  <details>
+    <summary><span class="n">2</span><span>Ciclo Saúde: sono, passos e ciclo menstrual<small>Atalho, 10 minutos, uma vez só</small></span></summary>
+    <p class="nota" style="margin-top:12px">Antes: no Ciclo, aba Progresso, card App Saúde do iPhone, marque a autorização, toque em Ligar e gerar código e copie o código.</p>
+    <ol>
+      <li>No app Atalhos, aba <b>Atalhos</b>, toque em <b>+</b> e dê o nome <b>Ciclo Saúde</b>.</li>
+      <li><b>Passos:</b> ação <b>Encontrar Amostras de Saúde</b>, Tipo <b>Passos</b>, Data de Início <b>Ontem</b>. Depois <b>Calcular Estatísticas</b> com <b>Soma</b>.</li>
+      <li><b>Calorias:</b> repita com Tipo <b>Energia Ativa</b> e <b>Soma</b>.</li>
+      <li><b>Frequência de repouso:</b> repita com Tipo <b>Frequência Cardíaca em Repouso</b> e <b>Média</b>.</li>
+      <li><b>Sono:</b> Tipo <b>Análise do Sono</b>, valor <b>Dormindo</b>, nas últimas <b>18 horas</b>. Pegue a <b>Duração</b>, some com Calcular Estatísticas e converta para <b>minutos</b>.</li>
+      <li><b>Ciclo menstrual (se você usa o Acompanhamento do Ciclo):</b> Tipo <b>Menstruação</b>, Data de Início <b>Ontem</b>, e pegue o <b>Valor</b> do primeiro item (Leve, Médio ou Intenso). Se não houver registro, deixe vazio.</li>
+      <li>Adicione um <b>Dicionário</b> com as chaves <code>passos</code>, <code>kcal</code>, <code>fc_repouso</code>, <code>sono_min</code> e <code>menstruacao</code>, cada uma com o resultado do passo dela.</li>
+      <li>Ação <b>Obter Conteúdo do URL</b>: <code>https://woafnemdudmfkhagshte.supabase.co/functions/v1/saude-ingest</code>, Método <b>POST</b>, Cabeçalho <code>x-token</code> com o seu código, Corpo da Solicitação <b>JSON</b> com o Dicionário.</li>
+      <li>Rode uma vez à mão e toque em <b>Permitir Sempre</b> quando o iPhone pedir acesso ao Saúde.</li>
+      <li>Volte na automação do alarme (receita 1) e coloque <b>Executar Atalho: Ciclo Saúde</b> antes de Abrir URLs.</li>
+    </ol>
+    <p class="nota">O código é seu e só serve para enviar esses dados. Se perder ou trocar de celular, gere outro no app: o antigo para de funcionar.</p>
+  </details>
+
+  <details>
+    <summary><span class="n">3</span><span>Lembrete do remédio<small>Automação pessoal, 2 minutos</small></span></summary>
+    <ol>
+      <li>Aba <b>Automação</b>, toque em <b>+</b> e escolha <b>Hora do Dia</b>.</li>
+      <li>Coloque o horário do remédio, <b>Diariamente</b>, e marque <b>Executar Imediatamente</b>.</li>
+      <li>Ação <b>Mostrar Notificação</b> com o texto <code>Hora do remédio. Marque no Ciclo depois.</code></li>
+      <li>Se o horário for o mesmo do acordar, não precisa: a receita 1 já abre o app com o remédio no topo.</li>
+    </ol>
+  </details>
+
+  <details>
+    <summary><span class="n">4</span><span>Ciclo na tela de início e no toque atrás<small>Opcional, 1 minuto</small></span></summary>
+    <ol>
+      <li>No <b>Safari</b>, abra <code>bmp.dev.br/estudos</code>, toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>. O Ciclo vira um ícone como um app.</li>
+      <li>Para abrir com dois toquinhos atrás do iPhone: crie um atalho <b>Abrir Ciclo</b> com a ação <b>Abrir URLs</b> e o mesmo endereço.</li>
+      <li>Vá em <b>Ajustes</b>, <b>Acessibilidade</b>, <b>Toque</b>, <b>Tocar Atrás</b>, <b>Toque Duplo</b> e escolha <b>Abrir Ciclo</b>.</li>
+    </ol>
+  </details>
+
+  <div class="fim">
+    <b>Com os dados da sua rotina, você melhora a sua constância e evolui.</b>
+    <p class="mute" style="margin:0">Sono, passos, ciclo menstrual, estudo e casa no mesmo lugar: depois de uma semana, a aba Progresso começa a mostrar o que funciona para você, sem culpa e sem adivinhação.</p>
+    <a class="btn" href="estudos">Abrir o Ciclo</a>
+  </div>
+  <p class="mute" style="font-size:13px;margin-top:18px">Os nomes das ações podem mudar um pouco conforme a versão do iOS. Se algo não bater, procure pelo nome parecido na busca de ações do Atalhos.</p>
+</main>
+</body>
+</html>

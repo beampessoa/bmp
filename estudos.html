@@ -24,11 +24,11 @@
 --ink:#f3f1ff;--mute:#a19dc4;--palha:#f5c451;--bronze:#ff8a3d;--roxo:#b65cff;--azul:#4d7cff;--verde:#3ddc97;
 --nav:rgba(20,18,48,.72);--grad:linear-gradient(135deg,var(--palha),var(--bronze) 35%,var(--roxo) 68%,var(--azul))}
 :root[data-theme=light]{color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.75);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80;--nav:rgba(255,255,255,.82)}
-@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.75);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80;--nav:rgba(255,255,255,.82)}}
+@media(prefers-color-scheme:light){body{background:var(--bg)!important}:root:not([data-theme=dark]){color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.75);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80;--nav:rgba(255,255,255,.82)}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
-background:radial-gradient(60vmax 40vmax at 90% -10%,rgba(182,92,255,.28),transparent 60%),radial-gradient(50vmax 40vmax at -10% 30%,rgba(77,124,255,.22),transparent 60%),radial-gradient(40vmax 30vmax at 60% 110%,rgba(255,138,61,.16),transparent 60%),var(--bg);background-attachment:fixed;
+background:linear-gradient(180deg,var(--bg2,#16142c) 0,var(--bg) 420px) no-repeat,var(--bg);
 padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
 h1,h2,h3,.num{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
 h1{font-size:30px;font-weight:800;letter-spacing:-.02em}h2{font-size:22px;font-weight:700}h3{font-size:16px;font-weight:700}
@@ -216,6 +216,11 @@ body.grande{font-size:18px;line-height:1.7}body.grande .ck span,body.grande .hab
       </div>
     </div>
 
+    <div class="card" id="contasCard" hidden>
+      <div class="row sp"><h3>Contas para pagar</h3><a href="financas#visao" class="sub" style="color:var(--mute)">Todas</a></div>
+      <div id="contasLista" style="margin-top:4px"></div>
+    </div>
+
     <div class="card" id="rotCard">
       <div class="row sp"><h3>Rotina de hoje</h3><a href="perfil#rotina" class="sub" style="color:var(--mute)">Editar</a></div>
       <div id="rotLista" style="margin-top:4px"></div>
@@ -234,6 +239,7 @@ body.grande{font-size:18px;line-height:1.7}body.grande .ck span,body.grande .hab
       <div class="row" style="position:relative;z-index:1"><button data-m="Forte">Forte</button><button data-m="Médio">Médio</button><button data-m="Leve">Leve</button></div>
       <div class="tarefa"><div class="k" id="frenteNome"></div><div id="tarefaTxt" style="font-weight:600;margin-top:2px"></div></div>
       <div class="relogio"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.2)"/><circle id="relArc" cx="60" cy="60" r="52" stroke="#fff" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="tt" id="tempo">25:00</div></div>
+      <p id="faseTxt" style="text-align:center;margin:0 0 10px;font-size:13px;opacity:.9;position:relative;z-index:1"></p>
       <div class="row" style="justify-content:center;position:relative;z-index:1"><button class="go" id="play">Começar</button></div>
       <div class="row" style="justify-content:center;margin-top:8px;position:relative;z-index:1"><button id="zerar">Zerar</button><button id="feito">Já estudei</button><button id="outra">Outra frente</button></div>
     </div>
@@ -274,7 +280,7 @@ body.grande{font-size:18px;line-height:1.7}body.grande .ck span,body.grande .hab
       <div class="legenda"><span><b style="background:var(--verde)"></b>Tomou tudo</span><span><b style="background:var(--palha)"></b>Parte</span></div></div>
     <div class="card" id="saudeCard">
       <div class="row sp"><h3>App Saúde do iPhone</h3><span class="sub" id="saudeStatus"></span></div>
-      <p class="aviso">Passos, calorias ativas, sono e frequência de repouso entram sozinhos todo dia por um Atalho. Ficam só na sua conta.</p>
+      <p class="aviso">Passos, calorias ativas, sono, frequência de repouso e ciclo menstrual entram sozinhos todo dia por um Atalho. Ficam só na sua conta. <a href="atalhos" style="color:var(--ink)">Como montar os atalhos</a></p>
       <div id="saudeCorpo" style="margin-top:8px"></div>
     </div>
     <div class="card">
@@ -287,7 +293,7 @@ body.grande{font-size:18px;line-height:1.7}body.grande .ck span,body.grande .hab
       <h3>Conta</h3>
       <p class="sub" id="contaEmail" style="margin:4px 0 0"></p>
       <p class="aviso" id="salvoMsg">Conectando...</p>
-      <div class="row" style="margin-top:10px"><a href="perfil" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none">Editar perfil</a><a href="financas" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none">Finanças</a><button id="som" aria-pressed="true">Som ligado</button><button id="sair">Sair</button></div>
+      <div class="row" style="margin-top:10px"><a href="atalhos" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none">Atalhos do iPhone</a><a href="perfil" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none">Editar perfil</a><a href="financas" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none">Finanças</a><button id="som" aria-pressed="true">Som ligado</button><button id="sair">Sair</button></div>
     </div>
   </section>
 </main>
@@ -349,8 +355,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const dk=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const addD=(k,n)=>{const d=new Date(k+"T12:00");d.setDate(d.getDate()+n);return dk(d)};
 const segunda=()=>{const d=new Date();const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return dk(d)};
-const vazio=()=>({checkins:{},sessoes:[],trilhas:{},cards:{},meus:[],aprendi:[],modoManual:{},remedios:[],tomadas:{},revisoes:[],habitos:[],habFeitos:{},saude:{},tokenSaude:null});
-let PERFIL=null,AJ=window.CicloPerfil?window.CicloPerfil.ajustes(null):{blocos:{Forte:25,"Médio":25,Leve:10},metaMin:{Forte:50,"Médio":25,Leve:10},tempoVisivel:true,efeitos:true,som:true,fonteGrande:false};let somEscolhido=false;
+const vazio=()=>({checkins:{},sessoes:[],trilhas:{},cards:{},meus:[],aprendi:[],modoManual:{},remedios:[],tomadas:{},revisoes:[],habitos:[],habFeitos:{},saude:{},tokenSaude:null,contas:[],contasPagas:{}});
+let PERFIL=null,AJ=window.CicloPerfil?window.CicloPerfil.ajustes(null):{blocos:{Forte:25,"Médio":25,Leve:10},metaMin:{Forte:50,"Médio":25,Leve:10},tempoVisivel:true,efeitos:true,som:true,fonteGrande:false,pausa:5};let somEscolhido=false;
 let S=vazio(),demo=false,sb=null,somOn=true;
 const hoje=dk();
 const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
@@ -429,7 +435,7 @@ $("#remCard").addEventListener("click",ev=>{const b=ev.target.closest("button");
  else return;salvar();renderRem();renderTopo();recompensa()});
 
 /* ---------- check-in ---------- */
-const ESC=[["e","Energia"],["f","Foco"],["h","Humor"]];let SINT=["Cólica","Inchaço","Cansaço","Dor de cabeça","Ansiedade","Sono ruim"];
+const ESC=[["e","Energia"],["f","Foco"],["h","Humor"]];let SINT=["Menstruação","Cólica","Inchaço","Cansaço","Dor de cabeça","Ansiedade","Sono ruim"];
 function renderCheckin(){const c=S.checkins[hoje]||{};
  $("#escalas").innerHTML=ESC.map(([k,n])=>`<div class="esc"><span class="lab">${n}</span>${["Baixo","Médio","Alto"].map((t,i)=>`<button class="chip" data-k="${k}" data-v="${i+1}" aria-pressed="${c[k]===i+1}">${t}</button>`).join("")}</div>`).join("");
  $("#sint").innerHTML=SINT.map(s=>`<button class="chip" style="min-height:38px;font-size:13px;padding:0 12px" data-s="${esc(s)}" aria-pressed="${(c.s||[]).includes(s)}">${esc(s)}</button>`).join("")}
@@ -450,15 +456,19 @@ function renderModo(){const m=modoDo(hoje);$("#modoBox").className="missao "+m;$
  if(!frenteAtual)frenteAtual=escolherFrente();const it=proximoItem(frenteAtual);
  $("#frenteNome").textContent=FRENTES[frenteAtual].n+(it?" · "+it.t.n:"");
  $("#tarefaTxt").textContent=m==="Leve"?(LEVE[frenteAtual]||"10 minutos leves de "+FRENTES[frenteAtual].n+": reler, rever ou organizar o material"):(it?it.txt:"Revisão livre")+(m==="Forte"?" (2 blocos de 25 min)":"");
- if(!rodando){dur=AJ.blocos[m]*60;rest=dur;mostrarTempo()}
+ if(!rodando&&fase==="foco"){dur=AJ.blocos[m]*60;rest=dur;mostrarTempo()}
  document.querySelectorAll("#modoBox [data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m))}
 $("#modoBox").addEventListener("click",ev=>{const b=ev.target.closest("[data-m]");if(!b)return;S.modoManual[hoje]=b.dataset.m;salvar();syncCheckin(hoje);renderModo();renderTopo()});
 $("#outra").addEventListener("click",()=>{frenteAtual=escolherFrente(true);renderModo()});
-function mostrarTempo(){const m=Math.floor(rest/60),s=rest%60;$("#tempo").textContent=(!AJ.tempoVisivel&&rodando)?"foco":String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("#relArc").setAttribute("stroke-dashoffset",(326.7*(1-rest/dur)).toFixed(1))}
-function tick(){rest=Math.max(0,Math.round((fim-Date.now())/1000));mostrarTempo();if(rest<=0){parar();registrar(Math.round(dur/60));$("#play").textContent="Começar";rest=dur;setTimeout(mostrarTempo,1500)}}
+let fase="foco";
+function mostrarTempo(){const m=Math.floor(rest/60),s=rest%60;$("#tempo").textContent=(!AJ.tempoVisivel&&rodando)?(fase==="pausa"?"pausa":"foco"):String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("#relArc").setAttribute("stroke",fase==="pausa"?"#3ddc97":"#fff");$("#faseTxt").textContent=fase==="pausa"?"Pausa: levante, beba água, olhe longe da tela":(AJ.pausa?"Foco de "+(AJ.blocos[modoDo(hoje)])+" min, depois "+AJ.pausa+" de pausa":"");$("#relArc").setAttribute("stroke-dashoffset",(326.7*(1-rest/dur)).toFixed(1))}
+function tick(){rest=Math.max(0,Math.round((fim-Date.now())/1000));mostrarTempo();if(rest>0)return;parar();
+ if(fase==="foco"){registrar(Math.round(dur/60));if(AJ.pausa>0&&modoDo(hoje)!=="Leve"){fase="pausa";dur=AJ.pausa*60;rest=dur;fim=Date.now()+rest*1000;rodando=setInterval(tick,500);$("#play").textContent="Pular pausa";mostrarTempo();return}}
+ else{som(2);toast("Pausa acabou. Mais um bloco?")}
+ fase="foco";dur=AJ.blocos[modoDo(hoje)]*60;rest=dur;$("#play").textContent="Começar";setTimeout(mostrarTempo,800)}
 function parar(){clearInterval(rodando);rodando=null}
-$("#play").addEventListener("click",()=>{if(rodando){parar();$("#play").textContent="Continuar"}else{fim=Date.now()+rest*1000;rodando=setInterval(tick,500);$("#play").textContent="Pausar";som(1)}});
-$("#zerar").addEventListener("click",()=>{parar();rest=dur;mostrarTempo();$("#play").textContent="Começar"});
+$("#play").addEventListener("click",()=>{if(fase==="pausa"){parar();fase="foco";dur=AJ.blocos[modoDo(hoje)]*60;rest=dur;mostrarTempo();$("#play").textContent="Começar";return}if(rodando){parar();$("#play").textContent="Continuar"}else{fim=Date.now()+rest*1000;rodando=setInterval(tick,500);$("#play").textContent="Pausar";som(1)}});
+$("#zerar").addEventListener("click",()=>{parar();if(fase==="pausa"){fase="foco";dur=AJ.blocos[modoDo(hoje)]*60}rest=dur;mostrarTempo();$("#play").textContent="Começar"});
 $("#feito").addEventListener("click",()=>{const usado=Math.round((dur-rest)/60);registrar(usado>0?usado:Math.round(dur/60));parar();rest=dur;mostrarTempo();$("#play").textContent="Começar"});
 function registrar(min){const x={d:hoje,f:frenteAtual,min,m:modoDo(hoje)};S.sessoes.push(x);salvar();sync(q=>q.from("sessao").insert({dia:x.d,frente:x.f,minutos:x.min,modo:x.m}));renderHoje();renderTopo();renderSemana();recompensa()}
 function renderHoje(){const hs=S.sessoes.filter(x=>x.d===hoje);$("#minHoje").textContent=hs.reduce((a,x)=>a+x.min,0)+" min";
@@ -471,7 +481,7 @@ const sonoNoite=k=>{const r=S.saude[addD(k,-1)];return r&&r.sono!=null?r.sono:nu
 function capacidade(k){const ck=S.checkins[k]||{};const partes=[["Base",10]];
  if(ck.e)partes.push([ck.e===3?"Energia alta":ck.e===1?"Energia baixa":"Energia média",({1:-3,2:0,3:3})[ck.e]]);
  const sn=sonoNoite(k);if(sn!=null){const h=sn/60;const v=h<6?-3:h<7?-1:h>=7.5?1:0;partes.push(["Sono "+hm2(sn),v])}
- const ns=(ck.s||[]).length;if(ns)partes.push([ns+(ns>1?" sintomas":" sintoma"),-Math.min(3,ns)]);
+ const ns=(ck.s||[]).filter(x=>x!=="Menstruação").length;if(ns)partes.push([ns+(ns>1?" sintomas":" sintoma"),-Math.min(3,ns)]);
  return{total:Math.max(3,partes.reduce((a,p)=>a+p[1],0)),partes}}
 function hm2(min){const h=Math.floor(min/60),m=Math.round(min%60);return h+"h"+String(m).padStart(2,"0")}
 function gastoDia(k){const C=custo();const g={Estudo:0,"Exercício":0,Casa:0,Pet:0,Autocuidado:0};
@@ -513,6 +523,12 @@ function renderPadroes(){const D=diasRegistrados();$("#padN").textContent=D.leng
  const NOMES=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"],por=[[],[],[],[],[],[],[]];comCk.forEach(k=>{if(S.checkins[k].e)por[new Date(k+"T12:00").getDay()].push(S.checkins[k].e)});
  const ord=[1,2,3,4,5,6,0].filter(i=>por[i].length);if(ord.length>=4){const mx=3;
   h.push(`<div class="insight"><p>Energia por dia da semana (1 a 3)</p>${ord.map(i=>{const m=media(por[i]);return `<div class="cmp"><span>${NOMES[i]}</span><span class="g"><i style="width:${m/mx*100}%"></i></span><span class="n">${fmt1(m)}</span></div>`}).join("")}</div>`)}
+ const mensDia=k=>(S.saude[k]&&S.saude[k].mens>0)||((S.checkins[k]||{}).s||[]).includes("Menstruação");
+ const inicios=D.filter(k=>mensDia(k)&&!mensDia(addD(k,-1)));
+ if(inicios.length){const FAS=[["Menstruação",1,5],["Primeira metade",6,13],["Meio do ciclo",14,16],["Segunda metade",17,45]],por2=FAS.map(()=>[]);
+  comCk.forEach(k=>{if(!S.checkins[k].e)return;const ini=inicios.filter(i=>i<=k).pop();if(!ini)return;const dd=Math.round((new Date(k)-new Date(ini))/864e5)+1;const i=FAS.findIndex(f=>dd>=f[1]&&dd<=f[2]);if(i>=0)por2[i].push(S.checkins[k].e)});
+  const ok2=FAS.map((f,i)=>[f[0],por2[i]]).filter(x=>x[1].length>=2);
+  h.push(ok2.length>=2?`<div class="insight"><p>Energia pelo ciclo menstrual (1 a 3)</p>${ok2.map(([n,v])=>`<div class="cmp"><span>${n}</span><span class="g"><i style="width:${media(v)/3*100}%"></i></span><span class="n">${fmt1(media(v))}</span></div>`).join("")}<span class="sub">Contado em dias desde o início da última menstruação, sem prever o próximo ciclo.</span></div>`:`<div class="insight"><p>Energia pelo ciclo menstrual</p><span class="sub">Já tem ${inicios.length} início de ciclo registrado. Com mais alguns dias de check-in, o padrão aparece aqui.</span></div>`)}
  const ult=D.filter(k=>k>=addD(hoje,-27)&&k<hoje),passou=ult.filter(k=>gastoDia(k).total>capacidade(k).total).length;
  if(ult.length>=7)h.push(`<div class="insight"><p>Orçamento de energia</p><span class="sub">Em ${ult.length} dias registrados no último mês, você passou do combinado em ${passou}. ${passou>ult.length/3?"Vale reduzir a meta ou os blocos por um tempo.":"Está dentro de um ritmo sustentável."}</span></div>`);
  $("#padroes").innerHTML=h.join("")}
@@ -521,7 +537,7 @@ function renderPadroes(){const D=diasRegistrados();$("#padN").textContent=D.leng
 let tokenNovo=null;
 function renderSaude(){const t=S.tokenSaude,c=$("#saudeCorpo");$("#saudeStatus").textContent=t?(t.ultimo_uso?"último envio "+new Date(t.ultimo_uso).toLocaleDateString("pt-BR",{day:"numeric",month:"short"}):"aguardando o 1º envio"):"desligado";
  c.innerHTML=(tokenNovo?`<p class="sub" style="margin:0">Seu código do Atalho (aparece só agora, copie e cole no Atalho):</p><div class="token" id="tokTxt">${tokenNovo}</div><div class="row"><button class="pri" id="tokCopiar">Copiar código</button></div>`:"")
- +(t?`<div class="row" style="margin-top:8px"><button id="tokNovo">Gerar novo código</button><button id="tokOff">Desligar</button></div>`:`<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="tokConsent" style="width:22px;height:22px;flex:none;accent-color:#b65cff"><span>Autorizo o Ciclo a guardar meus passos, calorias ativas, sono e frequência de repouso para calcular minha energia. Posso desligar e apagar quando quiser.</span></label><div class="row" style="margin-top:10px"><button class="pri" id="tokNovo">Ligar e gerar código</button></div>`)}
+ +(t?`<div class="row" style="margin-top:8px"><button id="tokNovo">Gerar novo código</button><button id="tokOff">Desligar</button></div>`:`<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="tokConsent" style="width:22px;height:22px;flex:none;accent-color:#b65cff"><span>Autorizo o Ciclo a guardar meus passos, calorias ativas, sono, frequência de repouso e ciclo menstrual para calcular minha energia. Posso desligar e apagar quando quiser.</span></label><div class="row" style="margin-top:10px"><button class="pri" id="tokNovo">Ligar e gerar código</button></div>`)}
 $("#saudeCorpo").addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b)return;
  if(b.id==="tokCopiar"){try{await navigator.clipboard.writeText(tokenNovo);toast("Código copiado")}catch(e){toast("Selecione e copie o código")}return}
  if(demo){toast("Na demonstração não liga");return}
@@ -538,9 +554,24 @@ $("#saudeCorpo").addEventListener("click",async ev=>{const b=ev.target.closest("
 const GRUPO_N={exercicio:"Exercício",casa:"Casa",pet:"Pet",cuidado:"Autocuidado"};
 const xpHab=h=>h&&h.grupo==="exercicio"?20:10;
 function feitosSemana(id){const s=segunda();let n=0;for(const d in S.habFeitos)if(d>=s&&S.habFeitos[d][id])n++;return n}
-function renderRotina(){const H=S.habitos,t=S.habFeitos[hoje]||{};$("#rotCard").hidden=!H.length&&!demo&&!!PERFIL;
- $("#rotLista").innerHTML=H.length?H.map(h=>{const on=!!t[h.id],ns=feitosSemana(h.id),meta=h.meta;const ok=!on&&meta<7&&ns>=meta;
-  return `<div class="hab ${on?"feito":""}"><span class="t">${esc(h.nome)}<br><span class="sub">${meta<7?ns+" de "+meta+" na semana":"todo dia"}${ok?" · meta da semana feita":""}</span></span><span class="gtag">${GRUPO_N[h.grupo]||""}</span><button data-hab="${esc(h.id)}" class="${on?"ok":"pri"}" style="min-height:40px;padding:0 12px">${on?"Feito":"+"+xpHab(h)+" XP"}</button></div>`}).join(""):`<p class="sub" style="margin:6px 0 0">Exercício, casa, pet: <a href="perfil#rotina" style="color:var(--ink)">monte sua rotina</a> e ganhe XP em cada tarefa.</p>`}
+function ultimaVez(id){let u=null;for(const d in S.habFeitos)if(d<hoje&&S.habFeitos[d][id]&&(!u||d>u))u=d;return u}
+function proxData(h){const u=ultimaVez(h.id);return u?addD(u,h.iv):hoje}
+const diasAte=k=>Math.round((new Date(k)-new Date(hoje))/864e5);
+function renderRotina(){const t=S.habFeitos[hoje]||{};$("#rotCard").hidden=!S.habitos.length&&!demo&&!!PERFIL;
+ const H=S.habitos.filter(h=>!h.iv||t[h.id]||proxData(h)<=hoje),depois=S.habitos.filter(h=>h.iv&&!t[h.id]&&proxData(h)>hoje).sort((a,b)=>proxData(a)<proxData(b)?-1:1);
+ const prox=depois.length?`<p class="sub" style="margin:10px 0 0">Próximos: ${depois.map(h=>{const n=diasAte(proxData(h));return esc(h.nome)+(n===1?" amanhã":" em "+n+" dias")}).join(" · ")}</p>`:"";
+ $("#rotLista").innerHTML=S.habitos.length?H.map(h=>{const on=!!t[h.id],ns=feitosSemana(h.id),meta=h.meta;const ok=!on&&!h.iv&&meta<7&&ns>=meta;
+  const atras=h.iv&&!on&&ultimaVez(h.id)?-diasAte(proxData(h)):0;
+  const sub=h.iv?(on?"feito hoje":"está no dia"+(atras>0?" (passou "+atras+(atras===1?" dia)":" dias)"):"")):(meta<7?ns+" de "+meta+" na semana":"todo dia");
+  return `<div class="hab ${on?"feito":""}"><span class="t">${esc(h.nome)}<br><span class="sub">${sub}${ok?" · meta da semana feita":""}</span></span><span class="gtag">${GRUPO_N[h.grupo]||""}</span><button data-hab="${esc(h.id)}" class="${on?"ok":"pri"}" style="min-height:40px;padding:0 12px">${on?"Feito":"+"+xpHab(h)+" XP"}</button></div>`}).join(""):`<p class="sub" style="margin:6px 0 0">Exercício, casa, pet: <a href="perfil#rotina" style="color:var(--ink)">monte sua rotina</a> e ganhe XP em cada tarefa.</p>`;$("#rotLista").insertAdjacentHTML("beforeend",prox)}
+/* ---------- contas fixas: lembra no começo do dia ---------- */
+const mesIni=()=>hoje.slice(0,8)+"01";const brl=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function contasDoDia(){S.contas=S.contas||[];S.contasPagas=S.contasPagas||{};const [a,m,d]=hoje.split("-").map(Number),ud=new Date(a,m,0).getDate();
+ return S.contas.map(c=>{const dv=Math.min(c.dia,ud);return Object.assign({},c,{dv,falta:dv-d,paga:!!S.contasPagas[c.id]})}).filter(c=>!c.paga&&c.falta<=3).sort((x,y)=>x.falta-y.falta)}
+function renderContas(){const L=contasDoDia();$("#contasCard").hidden=!L.length;
+ $("#contasLista").innerHTML=L.map(c=>`<div class="hab"><span class="t">${esc(c.nome)}${c.valor!=null?" "+brl(c.valor):""}<br><span class="sub" style="${c.falta<=0?"color:var(--palha)":""}">${c.falta<0?"venceu dia "+c.dv:c.falta===0?"vence hoje":c.falta===1?"vence amanhã":"vence dia "+c.dv}</span></span><span></span><button class="pri" data-paguei="${esc(c.id)}" style="min-height:40px;padding:0 12px">Paguei</button></div>`).join("")}
+$("#contasLista").addEventListener("click",ev=>{const b=ev.target.closest("[data-paguei]");if(!b)return;const id=b.dataset.paguei,c=S.contas.find(x=>x.id===id);S.contasPagas[id]=true;salvar();renderContas();toast("Uma coisa a menos na cabeça!");
+ if(!demo&&sb)fila=fila.then(()=>sb.schema("pessoal").from("conta_paga").upsert({conta_id:id,mes:mesIni(),valor_pago:c&&c.valor},{onConflict:"conta_id,mes"})).then(r=>{if(r&&r.error)toast("Não salvou: "+r.error.message)})});
 $("#rotLista").addEventListener("click",ev=>{const b=ev.target.closest("[data-hab]");if(!b)return;const id=b.dataset.hab,t=S.habFeitos[hoje]=S.habFeitos[hoje]||{};
  if(t[id]){delete t[id];sync(q=>q.from("habito_feito").delete().eq("habito_id",id).eq("dia",hoje))}else{t[id]=true;sync(q=>q.from("habito_feito").upsert({habito_id:id,dia:hoje}))}
  salvar();renderRotina();renderTopo();renderSemana();recompensa()});
@@ -607,20 +638,20 @@ function aplicarPerfil(){const P=window.CicloPerfil;$("#bannerPerfil").hidden=!!
  if(PERFIL.frentes&&PERFIL.frentes.length){FRENTES={};PERFIL.frentes.forEach((f,i)=>FRENTES[f.id]={n:f.n,meta:f.meta,cor:CORES[i%CORES.length]});if(frenteAtual&&!FRENTES[frenteAtual])frenteAtual=null}
  SINT=AJ.sintomas;document.body.classList.toggle("grande",!!AJ.fonteGrande);if(!somEscolhido)somOn=AJ.som;$("#som").textContent=somOn?"Som ligado":"Som desligado";
  $("#remCard").hidden=!PERFIL.usa_remedio&&!S.remedios.length}
-function tudo(){aplicarPerfil();renderRotina();renderEnergia();renderSaude();renderPadroes();renderRem();renderCheckin();renderModo();renderHoje();renderTrilhas();renderCard();renderSemana();renderTopo();xpAntes=xpTotal()}
+function tudo(){aplicarPerfil();renderContas();renderRotina();renderEnergia();renderSaude();renderPadroes();renderRem();renderCheckin();renderModo();renderHoje();renderTrilhas();renderCard();renderSemana();renderTopo();xpAntes=xpTotal()}
 
 /* ---------- login e dados ---------- */
 function telaLogin(sim){$("#app").hidden=sim;$("#nav").hidden=sim}
 function carregarDemo(){demo=true;const D=vazio();const fr=["mestrado","n2","python","ingles","mestrado","n2"];
  for(let i=1;i<=24;i++){const k=addD(hoje,-i),sono=360+(i*37%5)*30,ex=i%3===0;D.saude[addD(k,-1)]={passos:3500+(i*53%7)*1200,kcal:180+(i*29%6)*60,sono,fc:58+(i%5)};
   D.checkins[k]={e:sono>=420?3:sono>=390?2:1,f:(i%3===2)?3:2,h:1+(i+1)%3,s:i%6===0?["Cólica"]:[]};if(i<=9||i%2)D.sessoes.push({d:k,f:fr[i%6],min:sono>=420?35:15,m:"Médio"});for(let j=0;j<4;j++)D.revisoes.push({d:k,a:j%2===0})}
- D.saude[addD(hoje,-1)]={passos:8432,kcal:315,sono:425,fc:59};
+ D.saude[addD(hoje,-1)]={passos:8432,kcal:315,sono:425,fc:59};for(const i of [22,21,20,19])D.saude[addD(hoje,-i)].mens=2;for(let i=1;i<=24;i++){const k=addD(hoje,-i),dd=23-i;if(D.checkins[k]&&dd>=0)D.checkins[k].e=dd<4?1:dd<13?3:dd<16?3:2}
  D.remedios=[{id:"demo1",n:"Remédio (exemplo)",h:"07:00"}];for(let i=1;i<=9;i++)D.tomadas[addD(hoje,-i)]={demo1:"07:10"};
- D.trilhas={"t0:0":hoje,"t0:1":hoje};D.habitos=[{id:"h1",nome:"Lavar a louça",grupo:"casa",meta:7},{id:"h2",nome:"Passear com o pet",grupo:"pet",meta:7},{id:"h3",nome:"Caminhada de 20 min",grupo:"exercicio",meta:3},{id:"h4",nome:"Limpeza de 15 min",grupo:"casa",meta:3}];for(let i=1;i<=24;i++){D.habFeitos[addD(hoje,-i)]={h1:true,h2:true};if(i%3===0)D.habFeitos[addD(hoje,-i)].h3=true}D.aprendi=[{d:addD(hoje,-2),t:"Profundidade de penetração cai quando a frequência sobe."}];
+ D.trilhas={"t0:0":hoje,"t0:1":hoje};D.contas=[{id:"c1",nome:"Luz",valor:186.4,dia:+addD(hoje,0).slice(8)},{id:"c2",nome:"Internet",valor:99.9,dia:+addD(hoje,2).slice(8)}];D.habitos=[{id:"h1",nome:"Lavar a louça",grupo:"casa",meta:7},{id:"h2",nome:"Passear com o Thor",grupo:"pet",meta:7},{id:"h5",nome:"Banho do Thor (pet shop)",grupo:"pet",meta:7,iv:14},{id:"h6",nome:"Tosa do Thor",grupo:"pet",meta:7,iv:30},{id:"h3",nome:"Caminhada de 20 min",grupo:"exercicio",meta:3},{id:"h4",nome:"Limpeza de 15 min",grupo:"casa",meta:3}];for(let i=1;i<=24;i++){D.habFeitos[addD(hoje,-i)]={h1:true,h2:true};if(i%3===0)D.habFeitos[addD(hoje,-i)].h3=true}D.habFeitos[addD(hoje,-14)].h5=true;D.habFeitos[addD(hoje,-12)].h6=true;D.aprendi=[{d:addD(hoje,-2),t:"Profundidade de penetração cai quando a frequência sobe."}];
  S=D;$("#contaEmail").textContent="Modo demonstração: nada é salvo.";$("#salvoMsg").textContent="Entre com sua conta para salvar de verdade.";telaLogin(false);tudo()}
 async function puxar(){const q=sb.schema("estudos");const ini=addD(hoje,-180);
- const rs=await Promise.all([q.from("checkin").select("*").gte("dia",ini),q.from("sessao").select("dia,frente,minutos,modo"),q.from("remedio").select("id,nome,horario").eq("ativo",true),q.from("tomada").select("remedio_id,dia,hora").gte("dia",ini),q.from("trilha_item").select("chave,feito_em"),q.from("card").select("id,frente,verso").order("criado_em"),q.from("card_revisao").select("card_chave,caixa,proxima"),q.from("aprendizado").select("dia,texto").order("criado_em"),q.from("revisao_log").select("dia,acertou"),q.from("perfil").select("*").maybeSingle(),q.from("habito").select("id,nome,grupo,meta_semana").eq("ativo",true).order("ordem"),q.from("habito_feito").select("habito_id,dia").gte("dia",ini),q.from("saude_dia").select("dia,passos,kcal_ativa,sono_min,fc_repouso").gte("dia",ini),q.from("token_saude").select("consentimento_em,ultimo_uso").maybeSingle()]);
- const err=rs.find(r=>r.error);if(err)throw err.error;const [ck,se,re,to,tr,ca,cr,ap,rl,pf,hb,hf,sd,ts]=rs.map(r=>r.data);const N=vazio();(sd||[]).forEach(r=>N.saude[r.dia]={passos:r.passos,kcal:r.kcal_ativa!=null?+r.kcal_ativa:null,sono:r.sono_min,fc:r.fc_repouso!=null?+r.fc_repouso:null});N.tokenSaude=ts||null;PERFIL=pf||null;N.habitos=(hb||[]).map(h=>({id:h.id,nome:h.nome,grupo:h.grupo,meta:h.meta_semana}));(hf||[]).forEach(f=>{(N.habFeitos[f.dia]=N.habFeitos[f.dia]||{})[f.habito_id]=true});
+ const rs=await Promise.all([q.from("checkin").select("*").gte("dia",ini),q.from("sessao").select("dia,frente,minutos,modo"),q.from("remedio").select("id,nome,horario").eq("ativo",true),q.from("tomada").select("remedio_id,dia,hora").gte("dia",ini),q.from("trilha_item").select("chave,feito_em"),q.from("card").select("id,frente,verso").order("criado_em"),q.from("card_revisao").select("card_chave,caixa,proxima"),q.from("aprendizado").select("dia,texto").order("criado_em"),q.from("revisao_log").select("dia,acertou"),q.from("perfil").select("*").maybeSingle(),q.from("habito").select("id,nome,grupo,meta_semana,intervalo_dias").eq("ativo",true).order("ordem"),q.from("habito_feito").select("habito_id,dia").gte("dia",ini),q.from("saude_dia").select("dia,passos,kcal_ativa,sono_min,fc_repouso,menstruacao").gte("dia",ini),q.from("token_saude").select("consentimento_em,ultimo_uso").maybeSingle()]);
+ const err=rs.find(r=>r.error);if(err)throw err.error;const [ck,se,re,to,tr,ca,cr,ap,rl,pf,hb,hf,sd,ts]=rs.map(r=>r.data);const N=vazio();(sd||[]).forEach(r=>N.saude[r.dia]={passos:r.passos,kcal:r.kcal_ativa!=null?+r.kcal_ativa:null,sono:r.sono_min,fc:r.fc_repouso!=null?+r.fc_repouso:null,mens:r.menstruacao});N.tokenSaude=ts||null;PERFIL=pf||null;N.habitos=(hb||[]).map(h=>({id:h.id,nome:h.nome,grupo:h.grupo,meta:h.meta_semana,iv:h.intervalo_dias||null}));try{const p=sb.schema("pessoal");const [cf,cp]=await Promise.all([p.from("conta_fixa").select("id,nome,valor,dia_vencimento").eq("ativo",true),p.from("conta_paga").select("conta_id").eq("mes",hoje.slice(0,8)+"01")]);N.contas=(cf.data||[]).map(c=>({id:c.id,nome:c.nome,valor:c.valor!=null?+c.valor:null,dia:c.dia_vencimento}));(cp.data||[]).forEach(x=>N.contasPagas[x.conta_id]=true)}catch(e){}(hf||[]).forEach(f=>{(N.habFeitos[f.dia]=N.habFeitos[f.dia]||{})[f.habito_id]=true});
  ck.forEach(c=>{N.checkins[c.dia]={e:c.energia||undefined,f:c.foco||undefined,h:c.humor||undefined,s:c.sintomas||[]};if(c.modo_manual)N.modoManual[c.dia]=c.modo_manual});
  N.sessoes=se.map(x=>({d:x.dia,f:x.frente,min:x.minutos,m:x.modo}));N.remedios=re.map(r=>({id:r.id,n:r.nome,h:String(r.horario).slice(0,5)}));
  to.forEach(t=>{(N.tomadas[t.dia]=N.tomadas[t.dia]||{})[t.remedio_id]=String(t.hora).slice(0,5)});tr.forEach(t=>N.trilhas[t.chave]=t.feito_em);

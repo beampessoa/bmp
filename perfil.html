@@ -17,10 +17,10 @@
    COLOUR and TYPE: mesma noite índigo do Ciclo; Sora nas perguntas, Inter no resto.
    LAYOUT: uma coluna, botões grandes embaixo. */
 :root{color-scheme:dark;--bg:#0b0a1a;--bg2:#141230;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);--ink:#f3f1ff;--mute:#a19dc4;--verde:#3ddc97;--grad:linear-gradient(135deg,#f5c451,#ff8a3d 35%,#b65cff 68%,#4d7cff)}
-@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.75);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80}}
+@media(prefers-color-scheme:light){body{background:var(--bg)!important}:root{color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.75);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
-background:radial-gradient(60vmax 40vmax at 90% -10%,rgba(182,92,255,.28),transparent 60%),radial-gradient(50vmax 40vmax at -10% 30%,rgba(77,124,255,.22),transparent 60%),var(--bg);background-attachment:fixed;
+background:linear-gradient(180deg,var(--bg2,#16142c) 0,var(--bg) 420px) no-repeat,var(--bg);
 padding:calc(16px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
 main{max-width:560px;margin:0 auto}
 .passos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:22px}
@@ -56,7 +56,7 @@ input[type=text],select{font:inherit;font-size:16px;width:100%;border:1px solid 
   <div class="passos" id="passos"></div>
 
   <section data-p="0">
-    <div class="k">Passo 1 de 6</div>
+    <div class="k">Passo 1 de 7</div>
     <h1>Vamos montar o app do seu jeito</h1>
     <p>São 6 perguntas rápidas. Dá para mudar tudo depois. O Ciclo ajuda na rotina, mas não diagnostica nem substitui acompanhamento profissional.</p>
     <label class="k" for="nome">Como você quer ser chamada ou chamado?</label>
@@ -64,7 +64,7 @@ input[type=text],select{font:inherit;font-size:16px;width:100%;border:1px solid 
   </section>
 
   <section data-p="1" hidden>
-    <div class="k">Passo 2 de 6</div>
+    <div class="k">Passo 2 de 7</div>
     <h1>Alguma dessas faz parte da sua vida?</h1>
     <p>Marque quantas quiser, ou nenhuma. Cada uma muda um detalhe do app.</p>
     <div class="chips" id="conds"></div>
@@ -75,14 +75,14 @@ input[type=text],select{font:inherit;font-size:16px;width:100%;border:1px solid 
   </section>
 
   <section data-p="2" hidden>
-    <div class="k">Passo 3 de 6</div>
+    <div class="k">Passo 3 de 7</div>
     <h1>Você toma algum remédio todo dia?</h1>
     <p>Se sim, o app mostra o remédio no topo da tela Hoje para você marcar quando tomar. O nome e o horário você cadastra lá.</p>
     <div class="chips" id="rem"><button class="chip" data-r="1">Sim</button><button class="chip" data-r="0">Não</button></div>
   </section>
 
   <section data-p="3" hidden>
-    <div class="k">Passo 4 de 6</div>
+    <div class="k">Passo 4 de 7</div>
     <h1>O que você está estudando?</h1>
     <p>Cada linha vira uma frente com meta de sessões por semana. Até 6.</p>
     <div id="frentes"></div>
@@ -91,9 +91,31 @@ input[type=text],select{font:inherit;font-size:16px;width:100%;border:1px solid 
   </section>
 
   <section data-p="4" hidden>
-    <div class="k">Passo 5 de 6</div>
+    <div class="k">Passo 5 de 7</div>
+    <h1>Qual ritmo de foco funciona para você?</h1>
+    <p>Quanto tempo você estuda antes de parar, e quanto descansa. Dá para mudar a qualquer hora.</p>
+    <div class="chips" id="pomo"></div>
+    <div class="card" id="pomoLivre" hidden>
+      <div class="hab"><label class="k" for="pFoco" style="margin:0">Foco (minutos)</label><input type="text" inputmode="numeric" id="pFoco" value="30"></div>
+      <div class="hab"><label class="k" for="pPausa" style="margin:0">Pausa (minutos)</label><input type="text" inputmode="numeric" id="pPausa" value="5"></div>
+    </div>
+    <p class="aviso" id="pomoDica" style="margin-top:12px;color:var(--mute);font-size:14px"></p>
+  </section>
+
+  <section data-p="5" hidden>
+    <div class="k">Passo 6 de 7</div>
     <h1>E a rotina fora dos estudos?</h1>
     <p>Exercício, casa, pet e autocuidado. Toque para escolher e ajuste quantas vezes por semana. Cada um dá XP quando você marca.</p>
+    <div class="card" id="petCard">
+      <div class="k">Seu pet</div>
+      <p style="margin:6px 0 10px">Tem bichinho? A rotina dele entra na sua agenda, com banho e tosa no dia certo.</p>
+      <div class="chips" id="petTipo" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <div id="petCorpo" hidden>
+        <label class="k" for="petNome" style="display:block;margin-top:12px">Nome do pet</label>
+        <input type="text" id="petNome" maxlength="30" placeholder="Ex.: Thor" style="margin-top:6px">
+        <div id="petTarefas" style="margin-top:6px"></div>
+      </div>
+    </div>
     <div id="habs"></div>
     <div class="card">
       <div class="k">Criar o seu</div>
@@ -102,8 +124,8 @@ input[type=text],select{font:inherit;font-size:16px;width:100%;border:1px solid 
     </div>
   </section>
 
-  <section data-p="5" hidden>
-    <div class="k">Passo 6 de 6</div>
+  <section data-p="6" hidden>
+    <div class="k">Passo 7 de 7</div>
     <h1 id="olaNome">Pronto!</h1>
     <p>Seu app vai ficar assim:</p>
     <ul class="resumo" id="resumo"></ul>
@@ -120,12 +142,46 @@ const P=window.CicloPerfil,$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const demo=new URLSearchParams(location.search).has("demo")||!window.bmpAuth;
 let sb=null,passo=0,habAntigos=[];
-const st={nome:"",condicoes:[],consent:false,usa_remedio:null,frentes:[],habitos:[]};
+const st={nome:"",condicoes:[],consent:false,usa_remedio:null,frentes:[],habitos:[],pomodoro:null,pet:null};
+/* ---------- pet: cada tarefa vira um hábito; as com intervalo aparecem só no dia certo ---------- */
+const PET_TIPOS=[["cachorro","Cachorro"],["gato","Gato"],["outro","Outro"],["nenhum","Não tenho"]];
+const PET_TAREFAS=[
+ {k:"passeio",so:["cachorro"],n:p=>"Passear com "+p,meta:7},
+ {k:"comida",n:p=>"Comida e água de "+p,meta:7},
+ {k:"xixi",so:["cachorro","outro"],n:p=>"Limpar xixi e cocô de "+p,meta:7},
+ {k:"caixa",so:["gato"],n:p=>"Limpar a caixinha de "+p,meta:7},
+ {k:"banho",n:p=>"Banho de "+p+" (pet shop)",iv:14,ops:[[7,"Semanal"],[14,"Quinzenal"],[30,"Mensal"],[60,"Bimestral"]]},
+ {k:"tosa",n:p=>"Tosa de "+p,iv:30,ops:[[30,"Mensal"],[45,"45 dias"],[60,"Bimestral"],[90,"Trimestral"]]},
+ {k:"pulga",n:p=>"Antipulgas e vermífugo de "+p,iv:30,ops:[[30,"Mensal"],[90,"Trimestral"],[120,"4 meses"]]}];
+const petNomeOk=()=>(st.pet&&st.pet.nome||"").trim()||"o pet";
+function petLista(){return st.pet&&st.pet.tipo&&st.pet.tipo!=="nenhum"?PET_TAREFAS.filter(t=>!t.so||t.so.includes(st.pet.tipo)):[]}
+function renderPet(){const tp=st.pet&&st.pet.tipo;
+ $("#petTipo").innerHTML=PET_TIPOS.map(([v,n])=>`<button class="chip" data-pt="${v}" aria-pressed="${tp===v}">${n}</button>`).join("");
+ $("#petCorpo").hidden=!tp||tp==="nenhum";if($("#petCorpo").hidden)return;
+ if(document.activeElement!==$("#petNome"))$("#petNome").value=st.pet.nome||"";
+ const T=st.pet.tarefas;
+ $("#petTarefas").innerHTML=petLista().map(t=>{const x=T[t.k];const on=!!(x&&x.on);
+  const sel=t.ops?`<select data-pi="${t.k}" ${on?"":"disabled"}>${t.ops.map(([d,n])=>`<option value="${d}" ${(x&&x.iv||t.iv)==d?"selected":""}>${n}</option>`).join("")}</select>`:`<select data-pm="${t.k}" ${on?"":"disabled"}>${opcoesVezes(x&&x.meta||t.meta,7)}</select>`;
+  return `<div class="hab"><button class="chip" data-pk="${t.k}" aria-pressed="${on}">${esc(t.n(petNomeOk()))}</button>${sel}</div>`}).join("")}
+$("#petTipo").addEventListener("click",ev=>{const b=ev.target.closest("[data-pt]");if(!b)return;
+ st.pet=st.pet||{nome:"",tarefas:{},ids:{}};st.pet.tipo=b.dataset.pt;
+ if(st.pet.tipo!=="nenhum"&&!Object.keys(st.pet.tarefas).length)petLista().forEach(t=>st.pet.tarefas[t.k]={on:true,meta:t.meta,iv:t.iv});
+ renderPet()});
+$("#petNome").addEventListener("input",()=>{st.pet.nome=$("#petNome").value.slice(0,30);renderPet()});
+$("#petTarefas").addEventListener("click",ev=>{const b=ev.target.closest("[data-pk]");if(!b)return;const t=PET_TAREFAS.find(x=>x.k===b.dataset.pk);const x=st.pet.tarefas[t.k]=st.pet.tarefas[t.k]||{meta:t.meta,iv:t.iv};x.on=!x.on;renderPet()});
+$("#petTarefas").addEventListener("change",ev=>{const k=ev.target.dataset.pi||ev.target.dataset.pm;if(!k)return;const x=st.pet.tarefas[k];if(ev.target.dataset.pi)x.iv=+ev.target.value;else x.meta=+ev.target.value});
+async function salvarPet(q){if(!st.pet)return null;const ids=st.pet.ids||{},ativos=new Set();
+ for(const t of petLista()){const x=st.pet.tarefas[t.k];if(!x||!x.on)continue;ativos.add(t.k);
+  const row={nome:t.n(petNomeOk()).slice(0,60),grupo:"pet",meta_semana:t.ops?7:(x.meta||t.meta),intervalo_dias:t.ops?(x.iv||t.iv):null,ativo:true};
+  if(ids[t.k]){const r=await q.from("habito").update(row).eq("id",ids[t.k]);if(r.error)throw r.error}
+  else{const r=await q.from("habito").insert(Object.assign({ordem:90},row)).select("id").single();if(r.error)throw r.error;ids[t.k]=r.data.id}}
+ const fora=Object.keys(ids).filter(k=>!ativos.has(k));if(fora.length){const r=await q.from("habito").update({ativo:false}).in("id",fora.map(k=>ids[k]));if(r.error)throw r.error}
+ return{tipo:st.pet.tipo,nome:(st.pet.nome||"").trim()||null,tarefas:st.pet.tarefas,ids}}
 const VEZES=[[7,"Todo dia"],[6,"6x por semana"],[5,"5x por semana"],[4,"4x por semana"],[3,"3x por semana"],[2,"2x por semana"],[1,"1x por semana"]];
 const SUG_F=["Concurso","Faculdade","Inglês","Certificação","Leitura","Programação"];
 
-function renderPassos(){$("#passos").innerHTML=[0,1,2,3,4,5].map(i=>`<i class="${i<=passo?"on":""}"></i>`).join("")}
-function mostrar(){document.querySelectorAll("section[data-p]").forEach(s=>s.hidden=+s.dataset.p!==passo);renderPassos();$("#voltar").style.visibility=passo?"visible":"hidden";$("#seguir").textContent=passo===5?"Salvar e abrir o app":"Continuar";$("#erro").textContent="";window.scrollTo(0,0);if(passo===5){renderResumo();$("#ctaDemo").hidden=!demo}}
+function renderPassos(){$("#passos").innerHTML=[0,1,2,3,4,5,6].map(i=>`<i class="${i<=passo?"on":""}"></i>`).join("")}
+function mostrar(){document.querySelectorAll("section[data-p]").forEach(s=>s.hidden=+s.dataset.p!==passo);renderPassos();$("#voltar").style.visibility=passo?"visible":"hidden";$("#seguir").textContent=passo===6?"Salvar e abrir o app":"Continuar";$("#erro").textContent="";window.scrollTo(0,0);if(passo===6){renderResumo();$("#ctaDemo").hidden=!demo}}
 
 function renderConds(){$("#conds").innerHTML=P.CONDICOES.map(c=>`<button class="chip" data-c="${c.id}" aria-pressed="${st.condicoes.includes(c.id)}">${esc(c.n)}</button>`).join("");$("#consentBox").hidden=!st.condicoes.length;$("#consent").checked=st.consent}
 $("#conds").addEventListener("click",ev=>{const b=ev.target.closest("[data-c]");if(!b)return;const i=st.condicoes.indexOf(b.dataset.c);i<0?st.condicoes.push(b.dataset.c):st.condicoes.splice(i,1);renderConds()});
@@ -144,7 +200,7 @@ $("#sugF").addEventListener("click",ev=>{const n=ev.target.dataset.sf;if(!n||st.
 $("#addF").addEventListener("click",()=>{st.frentes.push({id:null,n:"",meta:3});renderFrentes();const ins=document.querySelectorAll("#frentes input");ins[ins.length-1].focus()});
 
 $("#hGrupo").innerHTML=Object.entries(P.GRUPOS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
-function renderHabs(){const sug=P.HABITOS_SUGERIDOS.concat(st.habitos.filter(h=>!P.HABITOS_SUGERIDOS.some(s=>s.nome===h.nome)).map(h=>({nome:h.nome,grupo:h.grupo,meta:h.meta})));
+function renderHabs(){const sug=P.HABITOS_SUGERIDOS.filter(s=>s.grupo!=="pet"||st.habitos.some(h=>h.nome===s.nome)).concat(st.habitos.filter(h=>!P.HABITOS_SUGERIDOS.some(s=>s.nome===h.nome)).map(h=>({nome:h.nome,grupo:h.grupo,meta:h.meta})));
  $("#habs").innerHTML=Object.entries(P.GRUPOS).map(([g,gn])=>{const it=sug.filter(s=>s.grupo===g);if(!it.length)return"";
   return `<div class="grupo">${gn}</div>`+it.map(s=>{const on=st.habitos.find(h=>h.nome===s.nome);return `<div class="hab"><button class="chip" data-h="${esc(s.nome)}" data-g="${g}" data-m="${s.meta}" aria-pressed="${!!on}">${esc(s.nome)}</button><select data-hm="${esc(s.nome)}" ${on?"":"disabled"}>${opcoesVezes(on?on.meta:s.meta,7)}</select></div>`}).join("")}).join("")}
 $("#habs").addEventListener("click",ev=>{const b=ev.target.closest("[data-h]");if(!b)return;const n=b.dataset.h,i=st.habitos.findIndex(h=>h.nome===n);
@@ -152,9 +208,18 @@ $("#habs").addEventListener("click",ev=>{const b=ev.target.closest("[data-h]");i
 $("#habs").addEventListener("change",ev=>{const n=ev.target.dataset.hm;if(!n)return;const h=st.habitos.find(h=>h.nome===n);if(h)h.meta=+ev.target.value});
 $("#hAdd").addEventListener("click",()=>{const n=$("#hNome").value.trim();if(!n)return;if(!st.habitos.some(h=>h.nome===n))st.habitos.push({id:null,nome:n.slice(0,60),grupo:$("#hGrupo").value,meta:7});$("#hNome").value="";renderHabs()});
 
+const POMOS=[{id:"25-5",n:"25 + 5 (clássico)",f:25,p:5},{id:"15-5",n:"15 + 5 (curto)",f:15,p:5},{id:"40-10",n:"40 + 10",f:40,p:10},{id:"50-10",n:"50 + 10 (longo)",f:50,p:10},{id:"livre",n:"Do meu jeito"}];
+function pomoAtual(){if(!st.pomodoro)return null;const m=POMOS.find(x=>x.f===st.pomodoro.foco&&x.p===st.pomodoro.pausa);return m?m.id:"livre"}
+function renderPomo(){const at=pomoAtual();$("#pomo").innerHTML=POMOS.map(x=>`<button class="chip" data-pm="${x.id}" aria-pressed="${at===x.id}">${x.n}</button>`).join("");
+ $("#pomoLivre").hidden=at!=="livre";if(at==="livre"){$("#pFoco").value=st.pomodoro.foco;$("#pPausa").value=st.pomodoro.pausa}
+ $("#pomoDica").textContent=st.condicoes.includes("tdah")&&!at?"Para TDAH, muita gente começa com 15 + 5 e aumenta aos poucos. Se não escolher, o app usa esse.":!at?"Se não escolher, o app usa 25 + 5.":""}
+$("#pomo").addEventListener("click",ev=>{const b=ev.target.closest("[data-pm]");if(!b)return;const x=POMOS.find(p=>p.id===b.dataset.pm);
+ st.pomodoro=x.id==="livre"?{foco:+$("#pFoco").value||30,pausa:+$("#pPausa").value||5}:{foco:x.f,pausa:x.p};renderPomo()});
+["#pFoco","#pPausa"].forEach(id=>$(id).addEventListener("input",()=>{const f=Math.min(120,Math.max(5,parseInt($("#pFoco").value)||0)),p=Math.min(60,Math.max(0,parseInt($("#pPausa").value)||0));if(f)st.pomodoro={foco:f,pausa:p}}));
 function renderResumo(){const a=P.ajustes(st);$("#olaNome").textContent=st.nome?"Pronto, "+st.nome+"!":"Pronto!";
  const it=[...a.texto];
  const fr=st.frentes.filter(f=>f.n.trim());if(fr.length)it.push("Frentes da semana: "+fr.map(f=>f.n.trim()+" ("+f.meta+"x)").join(", ")+".");
+ const pl=petLista().filter(t=>(st.pet.tarefas[t.k]||{}).on);if(pl.length)it.push("Agenda de "+petNomeOk()+": "+pl.map(t=>{const x=st.pet.tarefas[t.k];const o=t.ops&&t.ops.find(o=>o[0]==(x.iv||t.iv));return t.n(petNomeOk()).replace(" de "+petNomeOk(),"").replace(" com "+petNomeOk(),"").replace(" (pet shop)","")+(o?" ("+o[1].toLowerCase()+")":"")}).join(", ")+".");
  if(st.habitos.length)it.push("Rotina com "+st.habitos.length+" hábitos: "+st.habitos.map(h=>h.nome).join(", ")+".");
  if(!a.texto.length)it.push("Blocos de 25 minutos e de 10 no dia leve.");
  it.push("Dia leve também conta, e nada tira XP.");
@@ -162,34 +227,37 @@ function renderResumo(){const a=P.ajustes(st);$("#olaNome").textContent=st.nome?
 
 function validar(){
  if(passo===1&&st.condicoes.length&&!st.consent)return"Para guardar as condições, marque a autorização. Ou desmarque as condições para seguir sem elas.";
+ if(passo===4&&st.pomodoro&&(st.pomodoro.foco<5||st.pomodoro.foco>120))return"O foco precisa ficar entre 5 e 120 minutos.";
  if(passo===3){st.frentes=st.frentes.filter(f=>f.n.trim());if(!st.frentes.length)return"Coloque pelo menos uma frente de estudo.";}
  return""}
 $("#voltar").addEventListener("click",()=>{if(passo>0){passo--;mostrar()}});
 $("#seguir").addEventListener("click",async()=>{st.nome=$("#nome").value.trim();const e=validar();if(e){$("#erro").textContent=e;return}
- if(passo<5){passo++;if(passo===3)renderFrentes();mostrar();return}
+ if(passo<6){passo++;if(passo===3)renderFrentes();mostrar();return}
  await salvar()});
 
 async function salvar(){const b=$("#seguir");b.disabled=true;b.textContent="Salvando...";
  const usados=new Set();const frentes=st.frentes.map(f=>{let id=f.id||P.slug(f.n);while(usados.has(id))id+="_2";usados.add(id);return{id,n:f.n.trim().slice(0,40),meta:f.meta}});
  if(demo){$("#erro").textContent="Este é o perfil de teste, nada é salvo. Gostou? Toque no convite acima.";b.disabled=false;b.textContent="Salvar e abrir o app";return}
  try{const q=sb.schema("estudos");
-  const r1=await q.from("perfil").upsert({nome:st.nome||null,condicoes:st.condicoes,usa_remedio:!!st.usa_remedio,frentes,consentimento_saude_em:st.condicoes.length?new Date().toISOString():null,consentimento_versao:st.condicoes.length?"2026-11-v1":null,atualizado_em:new Date().toISOString()});
+  const r1=await q.from("perfil").upsert({nome:st.nome||null,condicoes:st.condicoes,usa_remedio:!!st.usa_remedio,frentes,pomodoro:st.pomodoro,consentimento_saude_em:st.condicoes.length?new Date().toISOString():null,consentimento_versao:st.condicoes.length?"2026-11-v1":null,atualizado_em:new Date().toISOString()});
   if(r1.error)throw r1.error;
   const novos=st.habitos.map((h,i)=>({h,i}));
   for(const {h,i} of novos){if(h.id){const r=await q.from("habito").update({meta_semana:h.meta,ordem:i,ativo:true}).eq("id",h.id);if(r.error)throw r.error}else{const r=await q.from("habito").insert({nome:h.nome,grupo:h.grupo,meta_semana:h.meta,ordem:i});if(r.error)throw r.error}}
-  const fora=habAntigos.filter(a=>!st.habitos.some(h=>h.id===a.id)).map(a=>a.id);
+  const petIds=new Set(Object.values((st.pet&&st.pet.ids)||{}));
+  const fora=habAntigos.filter(a=>!petIds.has(a.id)&&!st.habitos.some(h=>h.id===a.id)).map(a=>a.id);
   if(fora.length){const r=await q.from("habito").update({ativo:false}).in("id",fora);if(r.error)throw r.error}
+  const pet=await salvarPet(q);if(pet){const r=await q.from("perfil").update({pet}).not("user_id","is",null);if(r.error)throw r.error}
   location.href="estudos"}
  catch(e){$("#erro").textContent="Não salvou: "+(e.message||e);b.disabled=false;b.textContent="Salvar e abrir o app"}}
 
 async function carregar(){const q=sb.schema("estudos");
- const [p,h,s]=await Promise.all([q.from("perfil").select("*").maybeSingle(),q.from("habito").select("id,nome,grupo,meta_semana").eq("ativo",true).order("ordem"),q.from("sessao").select("frente").limit(1)]);
- if(p.data){st.nome=p.data.nome||"";st.condicoes=p.data.condicoes||[];st.consent=!!p.data.consentimento_saude_em;st.usa_remedio=p.data.usa_remedio;st.frentes=(p.data.frentes||[]).map(f=>({id:f.id,n:f.n,meta:f.meta}))}
+ const [p,h,s]=await Promise.all([q.from("perfil").select("*").maybeSingle(),q.from("habito").select("id,nome,grupo,meta_semana,intervalo_dias").eq("ativo",true).order("ordem"),q.from("sessao").select("frente").limit(1)]);
+ if(p.data){st.nome=p.data.nome||"";st.condicoes=p.data.condicoes||[];st.consent=!!p.data.consentimento_saude_em;st.usa_remedio=p.data.usa_remedio;st.frentes=(p.data.frentes||[]).map(f=>({id:f.id,n:f.n,meta:f.meta}));st.pomodoro=p.data.pomodoro||null;st.pet=p.data.pet||null;if(st.pet){st.pet.tarefas=st.pet.tarefas||{};st.pet.ids=st.pet.ids||{}}}
  else if(s.data&&s.data.length){st.frentes=P.FRENTES_BEA.map(f=>({...f}))}
- habAntigos=(h.data||[]);st.habitos=habAntigos.map(x=>({id:x.id,nome:x.nome,grupo:x.grupo,meta:x.meta_semana}));
+ habAntigos=(h.data||[]);const pIds=new Set(Object.values((st.pet&&st.pet.ids)||{}));st.habitos=habAntigos.filter(x=>!pIds.has(x.id)).map(x=>({id:x.id,nome:x.nome,grupo:x.grupo,meta:x.meta_semana}));
  $("#nome").value=st.nome;tudo()}
-function tudo(){renderConds();renderRem();renderFrentes();renderHabs();mostrar()}
-if(location.hash==="#rotina")passo=4;
+function tudo(){renderPet();renderPomo();renderConds();renderRem();renderFrentes();renderHabs();mostrar()}
+if(location.hash==="#rotina")passo=5;if(location.hash==="#ritmo")passo=4;
 if(demo){st.frentes=P.FRENTES_BEA.map(f=>({...f}));tudo()}
 else{tudo();window.bmpAuth.exigir().then(()=>{sb=window.bmpAuth.sb;carregar().catch(e=>$("#erro").textContent="Não consegui carregar: "+(e.message||e))})}
 }

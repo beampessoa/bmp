@@ -23,11 +23,11 @@
 --ink:#f3f1ff;--mute:#a19dc4;--palha:#f5c451;--bronze:#ff8a3d;--roxo:#b65cff;--azul:#4d7cff;--verde:#3ddc97;
 --nav:rgba(20,18,48,.72);--grad:linear-gradient(135deg,var(--palha),var(--bronze) 35%,var(--roxo) 68%,var(--azul))}
 :root[data-theme=light]{color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.75);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80;--nav:rgba(255,255,255,.82)}
-@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.75);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80;--nav:rgba(255,255,255,.82)}}
+@media(prefers-color-scheme:light){body{background:var(--bg)!important}:root:not([data-theme=dark]){color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.75);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80;--nav:rgba(255,255,255,.82)}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
-background:radial-gradient(60vmax 40vmax at 90% -10%,rgba(182,92,255,.28),transparent 60%),radial-gradient(50vmax 40vmax at -10% 30%,rgba(77,124,255,.22),transparent 60%),radial-gradient(40vmax 30vmax at 60% 110%,rgba(255,138,61,.16),transparent 60%),var(--bg);background-attachment:fixed;
+background:linear-gradient(180deg,var(--bg2,#16142c) 0,var(--bg) 420px) no-repeat,var(--bg);
 padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
 h1,h2,h3,.num{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
 h1{font-size:30px;font-weight:800;letter-spacing:-.02em}h2{font-size:22px;font-weight:700}h3{font-size:16px;font-weight:700}
@@ -58,7 +58,7 @@ textarea{min-height:84px;resize:vertical}
 .tile b{font:800 clamp(15px,4.4vw,20px) Sora,sans-serif;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:360px){.tiles{grid-template-columns:minmax(0,1fr)}}
 .fig{position:relative;height:200px;margin-top:10px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.bar{display:flex;align-items:center;gap:10px;margin:10px 0}.bar .t{width:110px;flex:none;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:10px 0;font-size:15px}.bar{display:flex;align-items:center;gap:10px;margin:10px 0}.bar .t{width:110px;flex:none;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .g{flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar .g i{display:block;height:100%;border-radius:6px;background:var(--grad)}
 .bar .n{width:92px;text-align:right;font:600 14px Sora,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lc{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -115,6 +115,20 @@ nav svg{width:22px;height:22px}
       <div class="tile"><span>Patrimônio</span><b id="tRes">R$ 0</b></div>
       <div class="tile"><span>Falta do carro</span><b id="tCarro">R$ 0</b></div>
       <div class="tile"><span>Parcelas futuras</span><b id="tParc">R$ 0</b></div>
+    </div>
+    <div class="card" id="cfCard">
+      <div class="row sp"><h3>Contas fixas do mês</h3><span class="sub" id="cfTot"></span></div>
+      <p class="aviso">No começo do dia, o Ciclo e o Telegram lembram das contas que vencem em até 3 dias. Pagou, toque em Paguei.</p>
+      <div id="cfLista"></div>
+      <details style="margin-top:10px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">+ Cadastrar conta fixa</summary>
+        <div class="grid2" style="margin-top:8px">
+          <label>Nome<input type="text" id="cfNome" placeholder="Luz" maxlength="80"></label>
+          <label>Valor (R$, opcional)<input type="text" id="cfVal" inputmode="decimal" placeholder="180,00"></label>
+          <label>Vence todo dia<input type="text" id="cfDia" inputmode="numeric" placeholder="10" maxlength="2"></label>
+          <label>Categoria<select id="cfCat" style="min-height:44px;max-width:none;font-size:16px"><option>Casa</option><option>Carro</option><option>Assinaturas</option><option>Saúde</option><option>Educação</option><option>Pet</option><option>Outros</option></select></label>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="pri" id="cfAdd">Salvar conta</button></div>
+      </details>
     </div>
     <div class="card"><div class="row sp"><h3>Gastos por mês</h3><span class="sub">últimos 6</span></div><div class="fig"><svg id="gMeses"></svg></div></div>
     <div class="card"><div class="row sp"><h3>Para onde foi este mês</h3><span class="sub" id="catTot"></span></div><div id="cats"></div></div>
@@ -378,7 +392,23 @@ const VIEWS=["visao","lanc","carro","res"];
 function ir(v){if(!VIEWS.includes(v))v="visao";VIEWS.forEach(x=>$("#v-"+x).hidden=x!==v);document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));window.scrollTo(0,0);desenharMeses();desenharRes()}
 $("#nav").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;location.hash=b.dataset.v;ir(b.dataset.v)});
 window.addEventListener("hashchange",()=>ir(location.hash.slice(1)));
-function tudo(){renderTG();renderVisao();renderLista();renderFin();renderRes()}
+/* ---------- contas fixas ---------- */
+function cfStatus(c){const [a,m]=mesAtual.split("-").map(Number),d=new Date().getDate(),dv=Math.min(c.dia_vencimento,new Date(a,m,0).getDate()),falta=dv-d,paga=(S.cpag||[]).some(p=>p.conta_id===c.id&&p.mes.slice(0,7)===mesAtual);
+ return{dv,falta,paga,txt:paga?"paga":falta<0?"venceu dia "+dv:falta===0?"vence hoje":falta===1?"vence amanhã":"vence dia "+dv}}
+function renderCF(){const C=(S.cfix||[]).slice().sort((a,b)=>a.dia_vencimento-b.dia_vencimento);
+ const tot=C.reduce((a,c)=>a+(+c.valor||0),0),pend=C.filter(c=>!cfStatus(c).paga).reduce((a,c)=>a+(+c.valor||0),0);
+ $("#cfTot").textContent=C.length?brl(tot)+" por mês · falta "+brl(pend):"";
+ $("#cfLista").innerHTML=C.length?C.map(c=>{const s=cfStatus(c);return `<div class="cf"><span>${esc(c.nome)}${c.valor!=null?" · "+brl2(c.valor):""}<br><span class="sub" style="${!s.paga&&s.falta<=0?"color:#f5c451":s.paga?"color:#3ddc97":""}">${s.txt}</span></span><button data-cfpag="${c.id}" class="${s.paga?"":"pri"}" style="min-height:40px;padding:0 12px">${s.paga?"Desfazer":"Paguei"}</button><button data-cfdel="${c.id}" aria-label="Remover ${esc(c.nome)}" style="min-height:40px;padding:0 12px">×</button></div>`}).join(""):`<p class="sub">Cadastre luz, água, internet, aluguel, assinaturas. Elas aparecem aqui todo mês.</p>`}
+$("#cfAdd").addEventListener("click",()=>{const nome=$("#cfNome").value.trim(),dia=parseInt($("#cfDia").value),v=num($("#cfVal").value);
+ if(!nome){toast("Coloque o nome da conta");return}if(!(dia>=1&&dia<=31)){toast("Dia do vencimento entre 1 e 31");return}
+ const row={id:crypto.randomUUID(),nome:nome.slice(0,80),valor:isFinite(v)&&v>0?Math.round(v*100)/100:null,dia_vencimento:dia,categoria:$("#cfCat").value,ativo:true};
+ S.cfix=(S.cfix||[]).concat(row);sync(q=>q.from("conta_fixa").insert(row));$("#cfNome").value="";$("#cfVal").value="";$("#cfDia").value="";renderCF();toast("Conta cadastrada")});
+$("#cfLista").addEventListener("click",ev=>{const p=ev.target.closest("[data-cfpag]"),d=ev.target.closest("[data-cfdel]");S.cpag=S.cpag||[];
+ if(p){const id=p.dataset.cfpag,c=S.cfix.find(x=>x.id===id),m1=mesAtual+"-01";
+  if(cfStatus(c).paga){S.cpag=S.cpag.filter(x=>!(x.conta_id===id&&x.mes.slice(0,7)===mesAtual));sync(q=>q.from("conta_paga").delete().eq("conta_id",id).eq("mes",m1))}
+  else{S.cpag.push({conta_id:id,mes:m1});sync(q=>q.from("conta_paga").upsert({conta_id:id,mes:m1,valor_pago:c.valor},{onConflict:"conta_id,mes"}));toast("Uma coisa a menos na cabeça!")}renderCF()}
+ if(d){const id=d.dataset.cfdel;S.cfix=S.cfix.filter(x=>x.id!==id);sync(q=>q.from("conta_fixa").update({ativo:false}).eq("id",id));renderCF()}});
+function tudo(){renderCF();renderTG();renderVisao();renderLista();renderFin();renderRes()}
 function telaLogin(sim){$("#app").hidden=sim;$("#nav").hidden=sim}
 function carregarDemo(){demo=true;const L=[];const lojas=[["Mercado Carrefour",-420],["iFood",-68],["Uber",-32],["Recarga eletroposto",-55],["Netflix",-44.9],["Drogasil",-89],["Shopee",-120],["Enel energia",-210],["Vivo internet",-110]];
  for(let k=0;k<6;k++){const m=addM(mesAtual,-k);L.push({id:"s"+k,dia:m+"-05",descricao:"Salário",valor:7800,categoria:"Receita",conta:"Itaú"});
@@ -386,11 +416,12 @@ function carregarDemo(){demo=true;const L=[];const lojas=[["Mercado Carrefour",-
   L.push({id:"p"+k,dia:m+"-12",descricao:"Notebook "+(4-k>0?4-k:1)+"/10",valor:-450,categoria:"Compras",conta:"Nubank",parcela_n:Math.max(1,6-k),parcela_total:10})}
  S={lanc:L,res:[{id:"r1",nome:"Tesouro Selic",meta:30000},{id:"r2",nome:"XP reserva",meta:null}],saldos:[],fin:{id:"f1",nome:"BYD Dolphin Mini (exemplo)",valor_financiado:80000,taxa_mensal:1.49,n_parcelas:48,valor_parcela:2350,primeira_parcela:addM(mesAtual,-10)+"-10"},pag:[],itens:[{id:"i1",item_id:"demo",apelido:"Nubank",ultimo_sync:new Date(Date.now()-3*36e5).toISOString(),consentimento_ate:null,erro:null}],contas:[{item_id:"demo",nome:"Conta Nubank",tipo:"BANK",saldo:3420.55},{item_id:"demo",nome:"Cartão Nubank",tipo:"CREDIT",saldo:1890.4}],invs:[{item_id:"demo",nome:"Caixinha Reserva",tipo:"FIXED_INCOME",saldo:8750}]};
  for(let k=11;k>=0;k--){S.saldos.push({reserva_id:"r1",mes:addM(mesAtual,-k)+"-01",saldo:12000+(11-k)*900});S.saldos.push({reserva_id:"r2",mes:addM(mesAtual,-k)+"-01",saldo:4000+(11-k)*250})}
+ const dd=new Date().getDate();S.cfix=[{id:"cf1",nome:"Luz",valor:186.4,dia_vencimento:dd,categoria:"Casa"},{id:"cf2",nome:"Internet",valor:99.9,dia_vencimento:Math.min(28,dd+2),categoria:"Casa"},{id:"cf3",nome:"Aluguel",valor:1800,dia_vencimento:5,categoria:"Casa"},{id:"cf4",nome:"Plano de saúde",valor:420,dia_vencimento:20,categoria:"Saúde"}];S.cpag=dd>5?[{conta_id:"cf3",mes:mesAtual+"-01"}]:[];
  $("#contaEmail").textContent="Modo demonstração: nada é salvo.";$("#salvoMsg").textContent="Entre com sua conta para salvar de verdade.";telaLogin(false);tudo()}
 let puxou=false;
-async function puxar(){const q=sb.schema("pessoal");const rs=await Promise.all([q.from("lancamento").select("*").order("dia"),q.from("reserva").select("id,nome,meta").eq("ativo",true),q.from("reserva_saldo").select("reserva_id,mes,saldo"),q.from("financiamento").select("*").eq("ativo",true).order("criado_em").limit(1),q.from("financiamento_pagamento").select("*"),q.from("pluggy_item").select("*").order("criado_em"),q.from("banco_conta").select("*"),q.from("banco_investimento").select("*"),q.from("telegram_vinculo").select("chat_id,hora_lembrete,ativo").maybeSingle()]);
- const err=rs.find(r=>r.error);if(err)throw err.error;const [la,re,sa,fi,pa,pi,bc,bi,tv]=rs.map(r=>r.data);
- S={lanc:la.map(l=>Object.assign(l,{valor:+l.valor})),res:re,saldos:sa,fin:fi[0]?Object.assign(fi[0],{valor_financiado:+fi[0].valor_financiado,taxa_mensal:+fi[0].taxa_mensal,valor_parcela:+fi[0].valor_parcela}):null,pag:pa,itens:pi,contas:bc,invs:bi,tg:tv};if(tv&&tv.chat_id)tgCodigo=null;tudo();if(!puxou){puxou=true;const velho=pi.length&&pi.every(i=>!i.ultimo_sync||Date.now()-new Date(i.ultimo_sync)>20*36e5);if(velho)sincronizar(false)}$("#salvoMsg").textContent="Tudo salvo no Supabase."}
+async function puxar(){const q=sb.schema("pessoal");const rs=await Promise.all([q.from("lancamento").select("*").order("dia"),q.from("reserva").select("id,nome,meta").eq("ativo",true),q.from("reserva_saldo").select("reserva_id,mes,saldo"),q.from("financiamento").select("*").eq("ativo",true).order("criado_em").limit(1),q.from("financiamento_pagamento").select("*"),q.from("pluggy_item").select("*").order("criado_em"),q.from("banco_conta").select("*"),q.from("banco_investimento").select("*"),q.from("telegram_vinculo").select("chat_id,hora_lembrete,ativo").maybeSingle(),q.from("conta_fixa").select("*").eq("ativo",true),q.from("conta_paga").select("conta_id,mes").gte("mes",mesAtual+"-01")]);
+ const err=rs.find(r=>r.error);if(err)throw err.error;const [la,re,sa,fi,pa,pi,bc,bi,tv,cf,cpg]=rs.map(r=>r.data);
+ S={lanc:la.map(l=>Object.assign(l,{valor:+l.valor})),res:re,saldos:sa,fin:fi[0]?Object.assign(fi[0],{valor_financiado:+fi[0].valor_financiado,taxa_mensal:+fi[0].taxa_mensal,valor_parcela:+fi[0].valor_parcela}):null,pag:pa,itens:pi,contas:bc,invs:bi,tg:tv,cfix:(cf||[]).map(c=>Object.assign(c,{valor:c.valor!=null?+c.valor:null})),cpag:cpg||[]};if(tv&&tv.chat_id)tgCodigo=null;tudo();if(!puxou){puxou=true;const velho=pi.length&&pi.every(i=>!i.ultimo_sync||Date.now()-new Date(i.ultimo_sync)>20*36e5);if(velho)sincronizar(false)}$("#salvoMsg").textContent="Tudo salvo no Supabase."}
 $("#sair").addEventListener("click",()=>{if(demo||!window.bmpAuth){location.href="login";return}try{localStorage.removeItem("ciclo-estudos-cache")}catch(e){}window.bmpAuth.sair()});
 ir(location.hash.slice(1));
 if(new URLSearchParams(location.search).has("demo")||!window.bmpAuth){carregarDemo()}

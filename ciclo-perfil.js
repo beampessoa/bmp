@@ -58,8 +58,8 @@
       a.texto.push("O cronômetro vira só um anel, sem números contando para trás, e ansiedade entra no check-in.");
     }
     if (tem("sop")) {
-      a.sintomas.push("Cólica", "Inchaço");
-      a.texto.push("Sintomas do ciclo no check-in e um mapa de energia por dia, sem prever fase pelo calendário.");
+      a.sintomas.push("Menstruação", "Cólica", "Inchaço");
+      a.texto.push("Menstruação e sintomas do ciclo no check-in, e a energia por fase do ciclo, contada desde a última menstruação, sem previsão.");
     }
     if (tem("dor")) {
       a.sintomas.push("Dor de cabeça", "Dor");
@@ -73,6 +73,13 @@
       a.fonteGrande = true;
       a.texto.push("Letra maior e mais espaço entre as linhas.");
     }
+    a.pausa = 5;
+    if (p && p.pomodoro && p.pomodoro.foco) {
+      var f = +p.pomodoro.foco, pz = +p.pomodoro.pausa;
+      a.blocos.Forte = f; a.blocos["Médio"] = f; a.pausa = pz;
+      a.metaMin.Forte = Math.max(a.metaMin.Forte, f * 2); a.metaMin["Médio"] = f;
+      a.texto.push("Ciclo de foco de " + f + " minutos com " + pz + " de pausa; no dia leve, " + a.blocos.Leve + " minutos.");
+    } else if (tem("tdah")) { a.pausa = 5; }
     if (p && p.usa_remedio) a.texto.push("O remédio aparece no topo da tela Hoje, com anel próprio.");
     a.sintomas = a.sintomas.filter(function (x, i, l) { return l.indexOf(x) === i; });
     return a;

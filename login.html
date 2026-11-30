@@ -11,10 +11,10 @@
 <script src="bmp-auth.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b0a1a;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--ink:#f3f1ff;--mute:#a19dc4;--grad:linear-gradient(135deg,#f5c451,#ff8a3d 35%,#b65cff 68%,#4d7cff)}
-@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f2fb;--card:rgba(255,255,255,.8);--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80}}
+@media(prefers-color-scheme:light){body{background:var(--bg)!important}:root{color-scheme:light;--bg:#f4f2fb;--card:rgba(255,255,255,.8);--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;
-background:radial-gradient(60vmax 40vmax at 90% -10%,rgba(182,92,255,.3),transparent 60%),radial-gradient(50vmax 40vmax at -10% 40%,rgba(77,124,255,.22),transparent 60%),var(--bg)}
+background:linear-gradient(180deg,#16142c 0,var(--bg) 420px) no-repeat,var(--bg)}
 main{width:min(400px,100%)}
 h1{font:800 42px/1.05 Sora,sans-serif;margin:0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 p{color:var(--mute);margin:10px 0 22px}
