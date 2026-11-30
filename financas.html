@@ -112,7 +112,7 @@ nav svg{width:22px;height:22px}
       <div class="row"><span id="heroRec"></span><span id="heroDesp"></span></div>
     </div>
     <div class="tiles">
-      <div class="tile"><span>Reservas</span><b id="tRes">R$ 0</b></div>
+      <div class="tile"><span>Patrimônio</span><b id="tRes">R$ 0</b></div>
       <div class="tile"><span>Falta do carro</span><b id="tCarro">R$ 0</b></div>
       <div class="tile"><span>Parcelas futuras</span><b id="tParc">R$ 0</b></div>
     </div>
@@ -123,6 +123,11 @@ nav svg{width:22px;height:22px}
 
   <section id="v-lanc" hidden>
     <h1>Lançamentos</h1>
+    <div class="card" id="tgCard">
+      <div class="row sp"><h3>Bot no Telegram</h3><span class="sub" id="tgStatus"></span></div>
+      <p class="aviso">Todo dia ele te pergunta dos gastos. Você responde "mercado 45,90" e cai aqui sozinho.</p>
+      <div id="tgCorpo" style="margin-top:10px"></div>
+    </div>
     <div class="card">
       <h3>Importar extrato ou fatura</h3>
       <div class="grid2" style="margin-top:10px"><label>Conta ou cartão<input type="text" id="impConta" placeholder="Nubank, Itaú..."></label><label style="align-self:end;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="impCartao" style="width:20px;height:20px"> Fatura de cartão</label></div>
@@ -188,7 +193,17 @@ nav svg{width:22px;height:22px}
   <section id="v-res" hidden>
     <h1>Reservas</h1>
     <div class="card"><div class="row sp"><h3>Patrimônio guardado</h3><b id="rTot" class="num" style="font-size:22px"></b></div><div class="fig" style="height:160px"><svg id="gRes"></svg></div></div>
-    <div class="card"><h3>Atualizar saldos deste mês</h3><p class="aviso">Uma vez por mês: abra o app do banco e copie o saldo de cada reserva.</p><div id="resLista" style="margin-top:6px"></div></div>
+    <div class="card" id="bancos">
+      <div class="row sp"><h3>Bancos conectados</h3><button class="pri x" id="bSync">Sincronizar</button></div>
+      <p class="aviso">Open Finance pelo Meu Pluggy: saldos, investimentos e transações entram sozinhos, uma vez por dia.</p>
+      <div id="bItens" style="margin-top:6px"></div>
+      <div id="bContas"></div>
+      <details style="margin-top:10px"><summary class="sub" style="cursor:pointer;min-height:36px">Adicionar conexão (itemId da Pluggy)</summary>
+        <div class="grid2" style="margin-top:8px"><label>itemId<input type="text" id="bItem" placeholder="cole o id do item"></label><label>Apelido<input type="text" id="bApelido" placeholder="Nubank"></label></div>
+        <div class="row" style="margin-top:8px"><button class="pri" id="bAdd">Adicionar</button></div>
+      </details>
+    </div>
+    <div class="card"><h3>Reservas manuais</h3><p class="aviso">Para o que não está no Open Finance: uma vez por mês, copie o saldo do app do banco.</p><div id="resLista" style="margin-top:6px"></div></div>
     <div class="card"><h3>Nova reserva</h3><div class="grid2" style="margin-top:10px"><label>Nome<input type="text" id="rNome" placeholder="Tesouro Selic"></label><label>Meta (R$, opcional)<input type="text" id="rMeta" inputmode="decimal"></label></div><div class="row" style="margin-top:10px"><button class="pri" id="rAdd">Adicionar</button></div></div>
     <div class="card"><h3>Conta</h3><p class="sub" id="contaEmail" style="margin:4px 0 0"></p><p class="aviso" id="salvoMsg">Conectando...</p><div class="row" style="margin-top:10px"><button id="sair">Sair</button></div></div>
   </section>
@@ -203,7 +218,7 @@ nav svg{width:22px;height:22px}
 <script>
 {
 const CATS=["Mercado","Alimentação","Transporte","Carro","Casa","Assinaturas","Saúde","Compras","Lazer","Educação","Trabalho","Receita","Transferência","Outros"];
-const REGRAS=[["Mercado",["carrefour","assai","atacad","pao de acucar","pão de açúcar","supermerc","mercado ","hortifruti","oba "]],["Alimentação",["ifood","restaurante","padaria","lanchon","burger","pizza","cafe","café","rappi"]],["Transporte",["uber","99app","99 ","posto","shell","ipiranga","estacion","sem parar","pedagio","pedágio","recarga"]],["Carro",["byd","financ","seguro","ipva","licenciamento","detran"]],["Casa",["enel","cpfl","sabesp","energia","agua","água","internet","vivo","claro","tim ","aluguel","condominio","condomínio"]],["Assinaturas",["netflix","spotify","prime video","apple.com","google","youtube","claude","anthropic","openai","leiturinha","disney","hbo","icloud"]],["Saúde",["farmacia","farmácia","drogasil","raia","droga","unimed","clinica","clínica","laborat","consulta"]],["Compras",["shopee","mercadolivre","mercado livre","magalu","amazon","shein","aliexpress"]],["Lazer",["cinema","ingresso","bar ","show"]],["Educação",["curso","hotmart","udemy","hashtag","faculdade","livro"]],["Transferência",["pix enviado","transferencia","transferência","ted ","doc "]]];
+const REGRAS0=[["Mercado",["carrefour","assai","atacad","pao de acucar","pão de açúcar","supermerc","mercado ","hortifruti","oba "]],["Alimentação",["ifood","restaurante","padaria","lanchon","burger","pizza","cafe","café","rappi"]],["Transporte",["uber","99app","99 ","posto","shell","ipiranga","estacion","sem parar","pedagio","pedágio","recarga"]],["Carro",["byd","financ","seguro","ipva","licenciamento","detran"]],["Casa",["enel","cpfl","sabesp","energia","agua","água","internet","vivo","claro","tim ","aluguel","condominio","condomínio"]],["Assinaturas",["netflix","spotify","prime video","apple.com","google","youtube","claude","anthropic","openai","leiturinha","disney","hbo","icloud"]],["Saúde",["farmacia","farmácia","drogasil","raia","droga","unimed","clinica","clínica","laborat","consulta"]],["Compras",["shopee","mercadolivre","mercado livre","magalu","amazon","shein","aliexpress"]],["Lazer",["cinema","ingresso","bar ","show"]],["Educação",["curso","hotmart","udemy","hashtag","faculdade","livro"]]];const REGRAS1=[["Transferência",["pagamento de fatura","pgto fatura","pagamento fatura","aplicacao","aplicação","resgate","pix enviado","transferencia","transferência","ted ","doc "]]];const REGRAS=REGRAS1.concat(REGRAS0);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>(+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
@@ -214,7 +229,7 @@ const addM=(m,n)=>{const [y,mm]=m.split("-").map(Number);const d=new Date(y,mm-1
 const nomeMes=(m,curto)=>new Date(m+"-15T12:00").toLocaleDateString("pt-BR",curto?{month:"short"}:{month:"long",year:"numeric"}).replace(".","");
 const num=s=>{s=String(s||"").trim().replace(/[R$\s]/g,"");if(s.includes(",")){s=s.replace(/\./g,"").replace(",",".")}return parseFloat(s)};
 const hoje=dk(),mesAtual=mesK(hoje);
-let S={lanc:[],res:[],saldos:[],fin:null,pag:[]},demo=false,sb=null,mesVer=mesAtual;
+let S={lanc:[],res:[],saldos:[],fin:null,pag:[],itens:[],contas:[],invs:[],tg:null},demo=false,sb=null,mesVer=mesAtual;
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;$("#toasts").appendChild(e);setTimeout(()=>e.remove(),2100)}
 let fila=Promise.resolve();
 function sync(fn,ok){if(demo||!sb){ok&&ok();return}fila=fila.then(async()=>{try{const r=await fn(sb.schema("pessoal"));if(r&&r.error)throw r.error;$("#salvoMsg").textContent="Tudo salvo no Supabase.";ok&&ok(r)}catch(e){$("#salvoMsg").textContent="Falha ao salvar: "+(e.message||e);toast("Não salvou: "+(e.message||e))}})}
@@ -228,9 +243,11 @@ function totais(m){const L=doMes(m);const rec=L.filter(l=>l.valor>0).reduce((a,l
 function parcelasFuturas(){const g={};S.lanc.filter(l=>l.parcela_n&&l.parcela_total&&l.valor<0).forEach(l=>{const base=l.descricao.replace(/(?:parcela\s*)?\d{1,2}\s*\/\s*\d{1,2}/i,"").trim().toLowerCase()+"|"+l.valor+"|"+l.conta;const atual=g[base];if(!atual||l.parcela_n>atual.parcela_n)g[base]=l});
  const fut={};Object.values(g).forEach(l=>{const rest=l.parcela_total-l.parcela_n;for(let k=1;k<=rest;k++){const m=addM(mesK(l.dia),k);if(m>mesAtual)fut[m]=(fut[m]||0)-l.valor}});return fut}
 function totalReservas(m){return S.res.reduce((a,r)=>{const s=S.saldos.filter(x=>x.reserva_id===r.id&&mesK(x.mes)<=m).sort((a,b)=>a.mes<b.mes?1:-1)[0];return a+(s?+s.saldo:0)},0)}
+function autoTotal(){return S.contas.filter(c=>c.tipo!=="CREDIT").reduce((a,c)=>a+(+c.saldo||0),0)+S.invs.reduce((a,v)=>a+(+v.saldo||0),0)}
+function patrimonio(){return totalReservas(mesAtual)+autoTotal()}
 function renderVisao(){const t=totais(mesAtual);$("#hero").classList.toggle("neg",t.sobra<0);$("#heroK").textContent="Sobra de "+nomeMes(mesAtual).split(" ")[0];$("#heroV").textContent=brl(t.sobra);
  $("#heroRec").textContent="Entrou "+brl(t.rec);$("#heroDesp").textContent="Saiu "+brl(t.desp);
- $("#tRes").textContent=brl(totalReservas(mesAtual));const f=calcFin();$("#tCarro").textContent=f?brl(f.saldo):"Cadastrar";
+ $("#tRes").textContent=brl(patrimonio());const f=calcFin();$("#tCarro").textContent=f?brl(f.saldo):"Cadastrar";
  const fut=parcelasFuturas();$("#tParc").textContent=brl(Object.values(fut).reduce((a,b)=>a+b,0));
  const L=doMes(mesAtual).filter(l=>l.valor<0);const por={};L.forEach(l=>por[l.categoria]=(por[l.categoria]||0)-l.valor);const ord=Object.entries(por).sort((a,b)=>b[1]-a[1]);const mx=ord.length?ord[0][1]:1;
  $("#catTot").textContent=brl(t.desp);
@@ -313,30 +330,67 @@ function desenharRes(){const W=svgR.clientWidth,H=svgR.clientHeight;if(!W)return
  if(!v.some(x=>x>0)){svgR.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="13">Atualize os saldos para ver a evolução</text>`;return}
  const pts=v.map((y,i)=>[i*(W-20)/(ms.length-1)+10,H-26-(H-46)*y/mx]);const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
  svgR.innerHTML=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ddc97" stop-opacity=".45"/><stop offset="1" stop-color="#3ddc97" stop-opacity="0"/></linearGradient></defs><path d="${d} L${pts[pts.length-1][0]} ${H-26} L${pts[0][0]} ${H-26}Z" fill="url(#ga)"/><path d="${d}" fill="none" stroke="#3ddc97" stroke-width="3" stroke-linejoin="round"/>`+[0,5,11].map(i=>`<text x="${pts[i][0]}" y="${H-6}" text-anchor="${i?i===11?"end":"middle":"start"}" font-size="12" fill="var(--mute)" style="text-transform:capitalize">${nomeMes(ms[i],true)}</text>`).join("")}
-function renderRes(){$("#rTot").textContent=brl(totalReservas(mesAtual));const m1=mesAtual+"-01";
+function renderRes(){$("#rTot").textContent=brl(patrimonio());renderBancos();const m1=mesAtual+"-01";
  $("#resLista").innerHTML=S.res.length?S.res.map(r=>{const s=S.saldos.filter(x=>x.reserva_id===r.id).sort((a,b)=>a.mes<b.mes?1:-1)[0];const at=s?+s.saldo:0;const deste=s&&mesK(s.mes)===mesAtual;
   return `<div class="res"><div class="row sp"><b>${esc(r.nome)}</b><span class="num" style="font-weight:700">${brl(at)}</span></div>${r.meta?`<div class="mini"><i style="width:${Math.min(100,at/r.meta*100)}%"></i></div><span class="sub">${Math.round(at/r.meta*100)}% da meta de ${brl(r.meta)}</span>`:""}<div class="row" style="margin-top:8px"><input type="text" inputmode="decimal" data-sal="${esc(r.id)}" placeholder="Saldo de hoje" style="flex:1"><button data-salok="${esc(r.id)}" class="${deste?"":"pri"}">${deste?"Atualizar":"Salvar"}</button></div></div>`}).join(""):`<p class="sub">Cadastre suas reservas abaixo (Tesouro Selic, XP, conta).</p>`;desenharRes()}
 $("#resLista").addEventListener("click",ev=>{const id=ev.target.dataset.salok;if(!id)return;const v=num(document.querySelector(`[data-sal="${id}"]`).value);if(!isFinite(v))return;const m1=mesAtual+"-01";
  S.saldos=S.saldos.filter(x=>!(x.reserva_id===id&&x.mes===m1));S.saldos.push({reserva_id:id,mes:m1,saldo:v});sync(q=>q.from("reserva_saldo").upsert({reserva_id:id,mes:m1,saldo:v}));tudo();toast("Saldo atualizado")});
 $("#rAdd").addEventListener("click",()=>{const n=$("#rNome").value.trim();if(!n)return;const meta=num($("#rMeta").value);const r={id:crypto.randomUUID(),nome:n,meta:meta>0?meta:null};S.res.push(r);sync(q=>q.from("reserva").insert(r));$("#rNome").value="";$("#rMeta").value="";tudo();toast("Reserva criada")});
 
+/* ---------- Telegram ---------- */
+let botNome="";try{botNome=localStorage.getItem("bmp-bot")||""}catch(e){}
+let tgCodigo=null;
+function renderTG(){const v=S.tg,c=$("#tgCorpo");
+ if(v&&v.chat_id){$("#tgStatus").textContent="Conectado";
+  c.innerHTML=`<div class="row"><span class="sub">Lembrete todo dia às</span><select id="tgHora">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===v.hora_lembrete?"selected":""}>${h}h</option>`).join("")}</select>${botNome?`<a class="x" style="display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);text-decoration:none;min-height:32px" href="https://t.me/${esc(botNome)}">Abrir o bot</a>`:""}</div>`;return}
+ $("#tgStatus").textContent="Desconectado";
+ c.innerHTML=(tgCodigo?`<div style="text-align:center;margin:6px 0 12px"><div class="sub">Seu código (vale 15 minutos)</div><div class="num" style="font-size:40px;font-weight:800;letter-spacing:.15em">${tgCodigo}</div>${botNome?`<a class="pri" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;color:#fff;text-decoration:none;font-weight:600;background:var(--grad);margin-top:8px" href="https://t.me/${esc(botNome)}?start=${tgCodigo}">Abrir no Telegram e conectar</a>`:`<p class="aviso">Mande esse código para o seu bot no Telegram.</p>`}</div>`:"")
+ +`<div class="row"><button class="pri" id="tgGerar">${tgCodigo?"Gerar outro código":"Conectar Telegram"}</button><button id="tgAtivar">${botNome?"Bot ativo: @"+esc(botNome):"Ativar bot (uma vez)"}</button></div>`}
+$("#tgCorpo").addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b)return;
+ if(demo){toast("Na demonstração não conecta");return}
+ if(b.id==="tgAtivar"){b.disabled=true;b.textContent="Ativando...";try{const {data,error}=await sb.functions.invoke("telegram-bot?acao=configurar",{body:{}});if(error)throw error;if(data&&data.erro)throw new Error(data.erro);botNome=data.bot;try{localStorage.setItem("bmp-bot",botNome)}catch(e){}toast("Bot ativo: @"+botNome)}catch(e){toast("Não ativou: "+(e.message||e))}renderTG()}
+ if(b.id==="tgGerar"){const cod=String(Math.floor(100000+Math.random()*900000));const exp=new Date(Date.now()+15*6e4).toISOString();
+  sync(q=>q.from("telegram_vinculo").upsert({codigo:cod,codigo_expira:exp}),()=>{tgCodigo=cod;renderTG()})}});
+setInterval(async()=>{if(!tgCodigo||!sb||demo||document.hidden)return;const {data}=await sb.schema("pessoal").from("telegram_vinculo").select("chat_id,hora_lembrete,ativo").maybeSingle();if(data&&data.chat_id){S.tg=data;tgCodigo=null;renderTG();toast("Telegram conectado!")}},5000);
+$("#tgCorpo").addEventListener("change",ev=>{if(ev.target.id!=="tgHora")return;const h=+ev.target.value;S.tg.hora_lembrete=h;sync(q=>q.from("telegram_vinculo").update({hora_lembrete:h}).not("user_id","is",null));toast("Lembrete às "+h+"h")});
+
+/* ---------- Open Finance ---------- */
+function quando(t){if(!t)return"nunca";const h=(Date.now()-new Date(t))/36e5;return h<1?"agora há pouco":h<24?"há "+Math.round(h)+" h":"há "+Math.round(h/24)+" dias"}
+function renderBancos(){
+ $("#bItens").innerHTML=S.itens.length?S.itens.map(it=>{const exp=it.consentimento_ate?Math.round((new Date(it.consentimento_ate)-Date.now())/864e5):null;
+  return `<div class="lc"><div class="d"><div>${esc(it.apelido||it.banco||"Conexão")}</div><span class="sub">sincronizado ${esc(quando(it.ultimo_sync))}${exp!==null&&exp<30?" · autorização vence em "+exp+" dias":""}</span>${it.erro?`<br><span class="neg-t" style="font-size:13px">${esc(it.erro)}</span>`:""}</div><button class="x" data-bdel="${esc(it.id)}">Remover</button></div>`}).join(""):`<p class="sub">Nenhuma conexão ainda. Siga o passo a passo do Meu Pluggy e cole aqui o itemId de cada banco.</p>`;
+ const linhas=S.contas.map(c=>({n:c.nome,t:c.tipo==="CREDIT"?"Cartão (fatura)":"Conta",v:+c.saldo||0,cr:c.tipo==="CREDIT"})).concat(S.invs.map(v=>({n:v.nome,t:"Investimento",v:+v.saldo||0})));
+ $("#bContas").innerHTML=linhas.length?`<div style="margin-top:8px">${linhas.map(l=>`<div class="lc"><div class="d"><div>${esc(l.n||"Sem nome")}</div><span class="sub">${l.t}</span></div><div class="v ${l.cr?"neg-t":""}">${brl2(l.v)}</div></div>`).join("")}</div><div class="row sp" style="margin-top:6px"><span class="sub">Total automático (sem cartões)</span><b class="num">${brl(autoTotal())}</b></div>`:""}
+async function sincronizar(manual){if(demo){toast("Na demonstração não sincroniza");return}if(!sb)return;const b=$("#bSync");b.disabled=true;b.textContent="Sincronizando...";
+ try{const {data,error}=await sb.functions.invoke("pluggy-sync",{body:{}});if(error)throw error;if(data&&data.erro)throw new Error(data.erro);
+  const tx=(data.resumo||[]).reduce((a,r)=>a+(r.transacoes||0),0),er=(data.resumo||[]).filter(r=>r.erro).length;
+  if(manual||tx)toast(er?er+" conexão com erro":tx+" transações conferidas");await puxar()}
+ catch(e){toast("Não sincronizou: "+(e.message||e))}finally{b.disabled=false;b.textContent="Sincronizar"}}
+$("#bSync").addEventListener("click",()=>sincronizar(true));
+$("#bAdd").addEventListener("click",()=>{const id=$("#bItem").value.trim(),ap=$("#bApelido").value.trim();if(!id)return;const r={id:crypto.randomUUID(),item_id:id,apelido:ap||null};
+ S.itens.push(r);sync(q=>q.from("pluggy_item").insert(r),()=>sincronizar(true));$("#bItem").value="";$("#bApelido").value="";renderBancos()});
+$("#bItens").addEventListener("click",ev=>{const id=ev.target.dataset.bdel;if(!id)return;if(ev.target.dataset.conf!=="1"){ev.target.dataset.conf="1";ev.target.textContent="Confirmar";return}
+ const it=S.itens.find(x=>x.id===id);S.itens=S.itens.filter(x=>x.id!==id);S.contas=S.contas.filter(c=>c.item_id!==it.item_id);S.invs=S.invs.filter(v=>v.item_id!==it.item_id);
+ sync(q=>q.from("pluggy_item").delete().eq("id",id));sync(q=>q.from("banco_conta").delete().eq("item_id",it.item_id));sync(q=>q.from("banco_investimento").delete().eq("item_id",it.item_id));tudo()});
+
 /* ---------- navegação, login e dados ---------- */
 const VIEWS=["visao","lanc","carro","res"];
 function ir(v){if(!VIEWS.includes(v))v="visao";VIEWS.forEach(x=>$("#v-"+x).hidden=x!==v);document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));window.scrollTo(0,0);desenharMeses();desenharRes()}
 $("#nav").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;location.hash=b.dataset.v;ir(b.dataset.v)});
 window.addEventListener("hashchange",()=>ir(location.hash.slice(1)));
-function tudo(){renderVisao();renderLista();renderFin();renderRes()}
+function tudo(){renderTG();renderVisao();renderLista();renderFin();renderRes()}
 function telaLogin(sim){$("#app").hidden=sim;$("#nav").hidden=sim}
 function carregarDemo(){demo=true;const L=[];const lojas=[["Mercado Carrefour",-420],["iFood",-68],["Uber",-32],["Recarga eletroposto",-55],["Netflix",-44.9],["Drogasil",-89],["Shopee",-120],["Enel energia",-210],["Vivo internet",-110]];
  for(let k=0;k<6;k++){const m=addM(mesAtual,-k);L.push({id:"s"+k,dia:m+"-05",descricao:"Salário",valor:7800,categoria:"Receita",conta:"Itaú"});
   lojas.forEach((l,j)=>L.push({id:"d"+k+"-"+j,dia:m+"-"+String(8+j).padStart(2,"0"),descricao:l[0],valor:l[1]*(1+((k+j)%4)*.08),categoria:categorizar(l[0],-1),conta:"Nubank"}));
   L.push({id:"p"+k,dia:m+"-12",descricao:"Notebook "+(4-k>0?4-k:1)+"/10",valor:-450,categoria:"Compras",conta:"Nubank",parcela_n:Math.max(1,6-k),parcela_total:10})}
- S={lanc:L,res:[{id:"r1",nome:"Tesouro Selic",meta:30000},{id:"r2",nome:"XP reserva",meta:null}],saldos:[],fin:{id:"f1",nome:"BYD Dolphin Mini (exemplo)",valor_financiado:80000,taxa_mensal:1.49,n_parcelas:48,valor_parcela:2350,primeira_parcela:addM(mesAtual,-10)+"-10"},pag:[]};
+ S={lanc:L,res:[{id:"r1",nome:"Tesouro Selic",meta:30000},{id:"r2",nome:"XP reserva",meta:null}],saldos:[],fin:{id:"f1",nome:"BYD Dolphin Mini (exemplo)",valor_financiado:80000,taxa_mensal:1.49,n_parcelas:48,valor_parcela:2350,primeira_parcela:addM(mesAtual,-10)+"-10"},pag:[],itens:[{id:"i1",item_id:"demo",apelido:"Nubank",ultimo_sync:new Date(Date.now()-3*36e5).toISOString(),consentimento_ate:null,erro:null}],contas:[{item_id:"demo",nome:"Conta Nubank",tipo:"BANK",saldo:3420.55},{item_id:"demo",nome:"Cartão Nubank",tipo:"CREDIT",saldo:1890.4}],invs:[{item_id:"demo",nome:"Caixinha Reserva",tipo:"FIXED_INCOME",saldo:8750}]};
  for(let k=11;k>=0;k--){S.saldos.push({reserva_id:"r1",mes:addM(mesAtual,-k)+"-01",saldo:12000+(11-k)*900});S.saldos.push({reserva_id:"r2",mes:addM(mesAtual,-k)+"-01",saldo:4000+(11-k)*250})}
  $("#contaEmail").textContent="Modo demonstração: nada é salvo.";$("#salvoMsg").textContent="Entre com sua conta para salvar de verdade.";telaLogin(false);tudo()}
-async function puxar(){const q=sb.schema("pessoal");const rs=await Promise.all([q.from("lancamento").select("*").order("dia"),q.from("reserva").select("id,nome,meta").eq("ativo",true),q.from("reserva_saldo").select("reserva_id,mes,saldo"),q.from("financiamento").select("*").eq("ativo",true).order("criado_em").limit(1),q.from("financiamento_pagamento").select("*")]);
- const err=rs.find(r=>r.error);if(err)throw err.error;const [la,re,sa,fi,pa]=rs.map(r=>r.data);
- S={lanc:la.map(l=>Object.assign(l,{valor:+l.valor})),res:re,saldos:sa,fin:fi[0]?Object.assign(fi[0],{valor_financiado:+fi[0].valor_financiado,taxa_mensal:+fi[0].taxa_mensal,valor_parcela:+fi[0].valor_parcela}):null,pag:pa};tudo();$("#salvoMsg").textContent="Tudo salvo no Supabase."}
+let puxou=false;
+async function puxar(){const q=sb.schema("pessoal");const rs=await Promise.all([q.from("lancamento").select("*").order("dia"),q.from("reserva").select("id,nome,meta").eq("ativo",true),q.from("reserva_saldo").select("reserva_id,mes,saldo"),q.from("financiamento").select("*").eq("ativo",true).order("criado_em").limit(1),q.from("financiamento_pagamento").select("*"),q.from("pluggy_item").select("*").order("criado_em"),q.from("banco_conta").select("*"),q.from("banco_investimento").select("*"),q.from("telegram_vinculo").select("chat_id,hora_lembrete,ativo").maybeSingle()]);
+ const err=rs.find(r=>r.error);if(err)throw err.error;const [la,re,sa,fi,pa,pi,bc,bi,tv]=rs.map(r=>r.data);
+ S={lanc:la.map(l=>Object.assign(l,{valor:+l.valor})),res:re,saldos:sa,fin:fi[0]?Object.assign(fi[0],{valor_financiado:+fi[0].valor_financiado,taxa_mensal:+fi[0].taxa_mensal,valor_parcela:+fi[0].valor_parcela}):null,pag:pa,itens:pi,contas:bc,invs:bi,tg:tv};if(tv&&tv.chat_id)tgCodigo=null;tudo();if(!puxou){puxou=true;const velho=pi.length&&pi.every(i=>!i.ultimo_sync||Date.now()-new Date(i.ultimo_sync)>20*36e5);if(velho)sincronizar(false)}$("#salvoMsg").textContent="Tudo salvo no Supabase."}
 $("#sair").addEventListener("click",()=>{if(demo||!window.bmpAuth){location.href="login";return}try{localStorage.removeItem("ciclo-estudos-cache")}catch(e){}window.bmpAuth.sair()});
 ir(location.hash.slice(1));
 if(new URLSearchParams(location.search).has("demo")||!window.bmpAuth){carregarDemo()}

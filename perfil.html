@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1a">
+<title>Seu perfil · Ciclo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="bmp-auth.js"></script>
+<script src="ciclo-perfil.js"></script>
+<style>
+/* VOICE: acolhedor e direto, uma pergunta por tela, nada obrigatório além do consentimento.
+   IDEA: montar o próprio app como quem monta uma rotina; o gradiente de revenido marca o avanço.
+   PICTURE: barra de passos no topo e uma pergunta grande por tela.
+   COLOUR and TYPE: mesma noite índigo do Ciclo; Sora nas perguntas, Inter no resto.
+   LAYOUT: uma coluna, botões grandes embaixo. */
+:root{color-scheme:dark;--bg:#0b0a1a;--bg2:#141230;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);--ink:#f3f1ff;--mute:#a19dc4;--verde:#3ddc97;--grad:linear-gradient(135deg,#f5c451,#ff8a3d 35%,#b65cff 68%,#4d7cff)}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.75);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+background:radial-gradient(60vmax 40vmax at 90% -10%,rgba(182,92,255,.28),transparent 60%),radial-gradient(50vmax 40vmax at -10% 30%,rgba(77,124,255,.22),transparent 60%),var(--bg);background-attachment:fixed;
+padding:calc(16px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+.passos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:22px}
+.passos i{height:6px;border-radius:3px;background:var(--line)}.passos i.on{background:var(--grad)}
+.k{font-size:13px;color:var(--mute);font-weight:600}
+h1{font:800 clamp(26px,7vw,34px)/1.1 Sora,sans-serif;margin:4px 0 10px;text-wrap:balance}
+p{color:var(--mute);margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button,.chip{font:inherit;font-size:15px;font-weight:600;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 16px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4d7cff;outline-offset:2px}
+input[type=text],select{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--card2);color:var(--ink);min-height:46px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+.consent{display:flex;gap:12px;align-items:flex-start;border:2px solid transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,var(--grad) border-box;border-radius:18px;padding:14px;margin-top:16px}
+.consent input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:#b65cff}
+.linha{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:8px;align-items:center;margin:8px 0}
+.linha button{padding:0;min-height:46px}
+.grupo{margin:18px 0 8px;font:700 15px Sora,sans-serif}
+.hab{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:8px;align-items:center;margin:8px 0}
+.hab .chip{text-align:left}
+.resumo li{margin:6px 0}
+.rodape{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);display:flex;justify-content:center}
+.rodape div{display:flex;gap:10px;width:min(560px,100%)}
+.rodape button{flex:1;min-height:52px}
+.pri{background:var(--grad);border:0;color:#fff}
+.erro{color:#ff6b81;font-size:14px;min-height:20px;margin-top:8px}
+[hidden]{display:none!important}
+@media(max-width:380px){.linha{grid-template-columns:minmax(0,1fr) 96px 44px}.hab{grid-template-columns:minmax(0,1fr) 104px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="passos" id="passos"></div>
+
+  <section data-p="0">
+    <div class="k">Passo 1 de 6</div>
+    <h1>Vamos montar o app do seu jeito</h1>
+    <p>São 6 perguntas rápidas. Dá para mudar tudo depois. O Ciclo ajuda na rotina, mas não diagnostica nem substitui acompanhamento profissional.</p>
+    <label class="k" for="nome">Como você quer ser chamada ou chamado?</label>
+    <input type="text" id="nome" placeholder="Seu nome ou apelido" style="margin-top:6px">
+  </section>
+
+  <section data-p="1" hidden>
+    <div class="k">Passo 2 de 6</div>
+    <h1>Alguma dessas faz parte da sua vida?</h1>
+    <p>Marque quantas quiser, ou nenhuma. Cada uma muda um detalhe do app.</p>
+    <div class="chips" id="conds"></div>
+    <label class="consent" id="consentBox" hidden>
+      <input type="checkbox" id="consent">
+      <span>Autorizo o Ciclo a guardar as condições que marquei, só para personalizar o meu app. Elas ficam na minha conta, não são compartilhadas com ninguém e posso apagar quando quiser.</span>
+    </label>
+  </section>
+
+  <section data-p="2" hidden>
+    <div class="k">Passo 3 de 6</div>
+    <h1>Você toma algum remédio todo dia?</h1>
+    <p>Se sim, o app mostra o remédio no topo da tela Hoje para você marcar quando tomar. O nome e o horário você cadastra lá.</p>
+    <div class="chips" id="rem"><button class="chip" data-r="1">Sim</button><button class="chip" data-r="0">Não</button></div>
+  </section>
+
+  <section data-p="3" hidden>
+    <div class="k">Passo 4 de 6</div>
+    <h1>O que você está estudando?</h1>
+    <p>Cada linha vira uma frente com meta de sessões por semana. Até 6.</p>
+    <div id="frentes"></div>
+    <div class="chips" id="sugF" style="margin-top:10px"></div>
+    <button id="addF" style="margin-top:10px;width:100%">Adicionar frente</button>
+  </section>
+
+  <section data-p="4" hidden>
+    <div class="k">Passo 5 de 6</div>
+    <h1>E a rotina fora dos estudos?</h1>
+    <p>Exercício, casa, pet e autocuidado. Toque para escolher e ajuste quantas vezes por semana. Cada um dá XP quando você marca.</p>
+    <div id="habs"></div>
+    <div class="card">
+      <div class="k">Criar o seu</div>
+      <input type="text" id="hNome" placeholder="Ex.: regar as plantas" style="margin-top:8px">
+      <div class="hab" style="margin-top:8px"><select id="hGrupo"></select><button id="hAdd" class="pri">Adicionar</button></div>
+    </div>
+  </section>
+
+  <section data-p="5" hidden>
+    <div class="k">Passo 6 de 6</div>
+    <h1 id="olaNome">Pronto!</h1>
+    <p>Seu app vai ficar assim:</p>
+    <ul class="resumo" id="resumo"></ul>
+    <a id="ctaDemo" hidden href="interesse?de=perfil" style="display:block;margin-top:18px;padding:16px;border-radius:18px;text-decoration:none;color:#fff;background:var(--grad)"><b style="display:block;font:700 17px Sora,sans-serif">Gostou? Quer o seu de verdade?</b><span>Deixe seu contato que a Bea monta com você.</span></a>
+  </section>
+
+  <div class="erro" id="erro"></div>
+</main>
+<div class="rodape"><div><button id="voltar">Voltar</button><button class="pri" id="seguir">Continuar</button></div></div>
+
+<script>
+{
+const P=window.CicloPerfil,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const demo=new URLSearchParams(location.search).has("demo")||!window.bmpAuth;
+let sb=null,passo=0,habAntigos=[];
+const st={nome:"",condicoes:[],consent:false,usa_remedio:null,frentes:[],habitos:[]};
+const VEZES=[[7,"Todo dia"],[6,"6x por semana"],[5,"5x por semana"],[4,"4x por semana"],[3,"3x por semana"],[2,"2x por semana"],[1,"1x por semana"]];
+const SUG_F=["Concurso","Faculdade","Inglês","Certificação","Leitura","Programação"];
+
+function renderPassos(){$("#passos").innerHTML=[0,1,2,3,4,5].map(i=>`<i class="${i<=passo?"on":""}"></i>`).join("")}
+function mostrar(){document.querySelectorAll("section[data-p]").forEach(s=>s.hidden=+s.dataset.p!==passo);renderPassos();$("#voltar").style.visibility=passo?"visible":"hidden";$("#seguir").textContent=passo===5?"Salvar e abrir o app":"Continuar";$("#erro").textContent="";window.scrollTo(0,0);if(passo===5){renderResumo();$("#ctaDemo").hidden=!demo}}
+
+function renderConds(){$("#conds").innerHTML=P.CONDICOES.map(c=>`<button class="chip" data-c="${c.id}" aria-pressed="${st.condicoes.includes(c.id)}">${esc(c.n)}</button>`).join("");$("#consentBox").hidden=!st.condicoes.length;$("#consent").checked=st.consent}
+$("#conds").addEventListener("click",ev=>{const b=ev.target.closest("[data-c]");if(!b)return;const i=st.condicoes.indexOf(b.dataset.c);i<0?st.condicoes.push(b.dataset.c):st.condicoes.splice(i,1);renderConds()});
+$("#consent").addEventListener("change",ev=>st.consent=ev.target.checked);
+
+function renderRem(){document.querySelectorAll("#rem [data-r]").forEach(b=>b.setAttribute("aria-pressed",st.usa_remedio===(b.dataset.r==="1")))}
+$("#rem").addEventListener("click",ev=>{const b=ev.target.closest("[data-r]");if(!b)return;st.usa_remedio=b.dataset.r==="1";renderRem()});
+
+const opcoesVezes=(sel,max)=>VEZES.filter(v=>v[0]<=max).map(([v,t])=>`<option value="${v}" ${v===sel?"selected":""}>${t}</option>`).join("");
+function renderFrentes(){$("#frentes").innerHTML=st.frentes.map((f,i)=>`<div class="linha"><input type="text" data-fn="${i}" value="${esc(f.n)}" placeholder="Ex.: Concurso"><select data-fm="${i}">${[1,2,3,4,5,6,7].map(v=>`<option value="${v}" ${v===f.meta?"selected":""}>${v}x/sem</option>`).join("")}</select><button data-fx="${i}" aria-label="Remover">×</button></div>`).join("");
+ $("#sugF").innerHTML=SUG_F.filter(n=>!st.frentes.some(f=>f.n.toLowerCase()===n.toLowerCase())).map(n=>`<button class="chip" data-sf="${esc(n)}" style="min-height:38px;font-size:14px">+ ${esc(n)}</button>`).join("");$("#addF").hidden=st.frentes.length>=6}
+$("#frentes").addEventListener("input",ev=>{const i=ev.target.dataset.fn;if(i!==undefined)st.frentes[i].n=ev.target.value});
+$("#frentes").addEventListener("change",ev=>{const i=ev.target.dataset.fm;if(i!==undefined)st.frentes[i].meta=+ev.target.value});
+$("#frentes").addEventListener("click",ev=>{const i=ev.target.dataset.fx;if(i===undefined)return;st.frentes.splice(+i,1);renderFrentes()});
+$("#sugF").addEventListener("click",ev=>{const n=ev.target.dataset.sf;if(!n||st.frentes.length>=6)return;st.frentes.push({id:null,n,meta:3});renderFrentes()});
+$("#addF").addEventListener("click",()=>{st.frentes.push({id:null,n:"",meta:3});renderFrentes();const ins=document.querySelectorAll("#frentes input");ins[ins.length-1].focus()});
+
+$("#hGrupo").innerHTML=Object.entries(P.GRUPOS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+function renderHabs(){const sug=P.HABITOS_SUGERIDOS.concat(st.habitos.filter(h=>!P.HABITOS_SUGERIDOS.some(s=>s.nome===h.nome)).map(h=>({nome:h.nome,grupo:h.grupo,meta:h.meta})));
+ $("#habs").innerHTML=Object.entries(P.GRUPOS).map(([g,gn])=>{const it=sug.filter(s=>s.grupo===g);if(!it.length)return"";
+  return `<div class="grupo">${gn}</div>`+it.map(s=>{const on=st.habitos.find(h=>h.nome===s.nome);return `<div class="hab"><button class="chip" data-h="${esc(s.nome)}" data-g="${g}" data-m="${s.meta}" aria-pressed="${!!on}">${esc(s.nome)}</button><select data-hm="${esc(s.nome)}" ${on?"":"disabled"}>${opcoesVezes(on?on.meta:s.meta,7)}</select></div>`}).join("")}).join("")}
+$("#habs").addEventListener("click",ev=>{const b=ev.target.closest("[data-h]");if(!b)return;const n=b.dataset.h,i=st.habitos.findIndex(h=>h.nome===n);
+ if(i<0)st.habitos.push({id:null,nome:n,grupo:b.dataset.g,meta:+b.dataset.m});else st.habitos.splice(i,1);renderHabs()});
+$("#habs").addEventListener("change",ev=>{const n=ev.target.dataset.hm;if(!n)return;const h=st.habitos.find(h=>h.nome===n);if(h)h.meta=+ev.target.value});
+$("#hAdd").addEventListener("click",()=>{const n=$("#hNome").value.trim();if(!n)return;if(!st.habitos.some(h=>h.nome===n))st.habitos.push({id:null,nome:n.slice(0,60),grupo:$("#hGrupo").value,meta:7});$("#hNome").value="";renderHabs()});
+
+function renderResumo(){const a=P.ajustes(st);$("#olaNome").textContent=st.nome?"Pronto, "+st.nome+"!":"Pronto!";
+ const it=[...a.texto];
+ const fr=st.frentes.filter(f=>f.n.trim());if(fr.length)it.push("Frentes da semana: "+fr.map(f=>f.n.trim()+" ("+f.meta+"x)").join(", ")+".");
+ if(st.habitos.length)it.push("Rotina com "+st.habitos.length+" hábitos: "+st.habitos.map(h=>h.nome).join(", ")+".");
+ if(!a.texto.length)it.push("Blocos de 25 minutos e de 10 no dia leve.");
+ it.push("Dia leve também conta, e nada tira XP.");
+ $("#resumo").innerHTML=it.map(t=>`<li>${esc(t)}</li>`).join("")}
+
+function validar(){
+ if(passo===1&&st.condicoes.length&&!st.consent)return"Para guardar as condições, marque a autorização. Ou desmarque as condições para seguir sem elas.";
+ if(passo===3){st.frentes=st.frentes.filter(f=>f.n.trim());if(!st.frentes.length)return"Coloque pelo menos uma frente de estudo.";}
+ return""}
+$("#voltar").addEventListener("click",()=>{if(passo>0){passo--;mostrar()}});
+$("#seguir").addEventListener("click",async()=>{st.nome=$("#nome").value.trim();const e=validar();if(e){$("#erro").textContent=e;return}
+ if(passo<5){passo++;if(passo===3)renderFrentes();mostrar();return}
+ await salvar()});
+
+async function salvar(){const b=$("#seguir");b.disabled=true;b.textContent="Salvando...";
+ const usados=new Set();const frentes=st.frentes.map(f=>{let id=f.id||P.slug(f.n);while(usados.has(id))id+="_2";usados.add(id);return{id,n:f.n.trim().slice(0,40),meta:f.meta}});
+ if(demo){$("#erro").textContent="Este é o perfil de teste, nada é salvo. Gostou? Toque no convite acima.";b.disabled=false;b.textContent="Salvar e abrir o app";return}
+ try{const q=sb.schema("estudos");
+  const r1=await q.from("perfil").upsert({nome:st.nome||null,condicoes:st.condicoes,usa_remedio:!!st.usa_remedio,frentes,consentimento_saude_em:st.condicoes.length?new Date().toISOString():null,consentimento_versao:st.condicoes.length?"2026-11-v1":null,atualizado_em:new Date().toISOString()});
+  if(r1.error)throw r1.error;
+  const novos=st.habitos.map((h,i)=>({h,i}));
+  for(const {h,i} of novos){if(h.id){const r=await q.from("habito").update({meta_semana:h.meta,ordem:i,ativo:true}).eq("id",h.id);if(r.error)throw r.error}else{const r=await q.from("habito").insert({nome:h.nome,grupo:h.grupo,meta_semana:h.meta,ordem:i});if(r.error)throw r.error}}
+  const fora=habAntigos.filter(a=>!st.habitos.some(h=>h.id===a.id)).map(a=>a.id);
+  if(fora.length){const r=await q.from("habito").update({ativo:false}).in("id",fora);if(r.error)throw r.error}
+  location.href="estudos"}
+ catch(e){$("#erro").textContent="Não salvou: "+(e.message||e);b.disabled=false;b.textContent="Salvar e abrir o app"}}
+
+async function carregar(){const q=sb.schema("estudos");
+ const [p,h,s]=await Promise.all([q.from("perfil").select("*").maybeSingle(),q.from("habito").select("id,nome,grupo,meta_semana").eq("ativo",true).order("ordem"),q.from("sessao").select("frente").limit(1)]);
+ if(p.data){st.nome=p.data.nome||"";st.condicoes=p.data.condicoes||[];st.consent=!!p.data.consentimento_saude_em;st.usa_remedio=p.data.usa_remedio;st.frentes=(p.data.frentes||[]).map(f=>({id:f.id,n:f.n,meta:f.meta}))}
+ else if(s.data&&s.data.length){st.frentes=P.FRENTES_BEA.map(f=>({...f}))}
+ habAntigos=(h.data||[]);st.habitos=habAntigos.map(x=>({id:x.id,nome:x.nome,grupo:x.grupo,meta:x.meta_semana}));
+ $("#nome").value=st.nome;tudo()}
+function tudo(){renderConds();renderRem();renderFrentes();renderHabs();mostrar()}
+if(location.hash==="#rotina")passo=4;
+if(demo){st.frentes=P.FRENTES_BEA.map(f=>({...f}));tudo()}
+else{tudo();window.bmpAuth.exigir().then(()=>{sb=window.bmpAuth.sb;carregar().catch(e=>$("#erro").textContent="Não consegui carregar: "+(e.message||e))})}
+}
+</script>
+</body>
+</html>

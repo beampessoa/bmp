@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a1a">
-<title>Entrar · bmp</title>
+<title>Entrar · Ciclo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -26,12 +26,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #4d7cff;outline-offse
 .msg{font-size:14px;color:var(--mute);min-height:20px;margin:0}
 .demo{display:flex;gap:10px;justify-content:center;margin-top:16px;font-size:14px}
 .demo a{color:var(--mute)}
+.convite{display:block;margin-top:12px;padding:14px 16px;border-radius:18px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line)}
+.convite b{display:block;font-weight:700}.convite span{font-size:14px;color:var(--mute)}
+.convite.pri2{background:var(--grad);border:0;color:#fff}.convite.pri2 span{color:rgba(255,255,255,.9)}
 </style>
 </head>
 <body>
 <main>
-  <h1>Bem-vinda de volta</h1>
-  <p>Uma conta para Estudos e Finanças.</p>
+  <h1>Ciclo</h1>
+  <p>Estudo, rotina, remédio e finanças num lugar só. Entre com a sua conta.</p>
   <form id="f">
     <input type="email" id="email" autocomplete="email" placeholder="E-mail" required>
     <input type="password" id="senha" autocomplete="current-password" placeholder="Senha">
@@ -40,6 +43,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #4d7cff;outline-offse
     <p class="msg" id="msg"></p>
   </form>
   <div class="demo">Só olhando? <a href="estudos?demo=1">Demo de Estudos</a><a href="financas?demo=1">Demo de Finanças</a></div>
+  <a class="convite" href="perfil?demo=1"><b>Monte um perfil de teste</b><span>Veja como o app se adapta a você, em 6 perguntas.</span></a>
+  <a class="convite pri2" href="interesse?de=login"><b>Gostou? Quer um app assim, feito para você?</b><span>Deixe seu contato que a Bea fala com você.</span></a>
 </main>
 <script>
 {

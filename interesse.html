@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1a">
+<title>Quero um Ciclo para mim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: convite leve e pessoal, quem responde é a própria Bea.
+   IDEA: a mesma noite índigo do app, como se a pessoa já estivesse dentro dele.
+   PICTURE: título em gradiente e um formulário de uma coluna.
+   COLOUR and TYPE: índigo com gradiente de revenido; Sora no título, Inter no resto.
+   LAYOUT: coluna única, campos grandes, botão no fim. */
+:root{color-scheme:dark;--bg:#0b0a1a;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);--ink:#f3f1ff;--mute:#a19dc4;--grad:linear-gradient(135deg,#f5c451,#ff8a3d 35%,#b65cff 68%,#4d7cff)}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f2fb;--card:rgba(255,255,255,.8);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;padding:calc(28px + env(safe-area-inset-top)) 16px 40px;
+background:radial-gradient(60vmax 40vmax at 90% -10%,rgba(182,92,255,.3),transparent 60%),radial-gradient(50vmax 40vmax at -10% 40%,rgba(77,124,255,.22),transparent 60%),var(--bg);background-attachment:fixed}
+main{max-width:520px;margin:0 auto}
+h1{font:800 clamp(30px,8vw,40px)/1.08 Sora,sans-serif;margin:0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+.lead{color:var(--mute);margin:12px 0 20px}
+form{display:grid;gap:14px;padding:18px;border-radius:22px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(18px)}
+label.c{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--mute)}
+input[type=text],input[type=email],input[type=tel],textarea{font:inherit;font-size:16px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}
+.k{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;font-weight:600;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink)}
+.consent input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#b65cff}
+button.pri{font:inherit;font-weight:700;font-size:17px;min-height:52px;border-radius:14px;border:0;background:var(--grad);color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #4d7cff;outline-offset:2px}
+.msg{min-height:20px;margin:0;font-size:14px;color:#ff6b81}
+.isca{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ok{text-align:center;padding:30px 18px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.ok h2{font:800 26px Sora,sans-serif;margin:0 0 8px}
+.ok p{color:var(--mute);margin:0 0 16px}
+.ok a{color:var(--ink);font-weight:600}
+small{display:block;color:var(--mute);font-size:13px;margin-top:14px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Quer um app assim, feito para você?</h1>
+  <p class="lead">Estudo, rotina, remédio e dinheiro num lugar só, do jeito que funciona para a sua cabeça. Deixe seu contato que a Bea fala com você.</p>
+
+  <form id="f" novalidate>
+    <label class="c">Nome completo<input type="text" id="nome" autocomplete="name" required></label>
+    <label class="c">E-mail<input type="email" id="email" autocomplete="email" required></label>
+    <label class="c">Telefone ou WhatsApp, com DDD<input type="tel" id="tel" autocomplete="tel" placeholder="(19) 99999-9999"></label>
+    <div><div class="k">Como prefere que a gente fale com você?</div>
+      <div class="chips" id="pref"><button type="button" class="chip" data-p="whatsapp" aria-pressed="true">WhatsApp</button><button type="button" class="chip" data-p="email" aria-pressed="false">E-mail</button><button type="button" class="chip" data-p="telefone" aria-pressed="false">Ligação</button></div></div>
+    <div><div class="k">O que você quer organizar?</div>
+      <div class="chips" id="quer">
+        <button type="button" class="chip" data-q="estudos" aria-pressed="false">Estudos</button>
+        <button type="button" class="chip" data-q="rotina" aria-pressed="false">Rotina</button>
+        <button type="button" class="chip" data-q="casa" aria-pressed="false">Casa</button>
+        <button type="button" class="chip" data-q="exercicio" aria-pressed="false">Exercício</button>
+        <button type="button" class="chip" data-q="remedio" aria-pressed="false">Remédio</button>
+        <button type="button" class="chip" data-q="financas" aria-pressed="false">Finanças</button>
+      </div></div>
+    <label class="c">Conte o seu objetivo (opcional)<textarea id="obj" placeholder="Ex.: passar no concurso em junho sem me perder na rotina"></textarea></label>
+    <div class="isca" aria-hidden="true"><label>Site<input type="text" id="site" tabindex="-1" autocomplete="off"></label></div>
+    <label class="consent"><input type="checkbox" id="consent"><span>Autorizo a Bea a entrar em contato comigo sobre o Ciclo pelos dados acima. Eles não serão repassados a ninguém e posso pedir para apagar quando quiser.</span></label>
+    <button class="pri" type="submit" id="enviar">Quero o meu</button>
+    <p class="msg" id="msg" role="alert"></p>
+  </form>
+
+  <div class="ok" id="ok" hidden>
+    <h2>Recebido!</h2>
+    <p>A Bea vai falar com você em breve. Enquanto isso, dá para ver como o app funciona.</p>
+    <a href="estudos?demo=1">Ver a demonstração</a>
+  </div>
+  <small>Não pedimos nenhum dado de saúde aqui. Isso só entra depois, no seu app, se você quiser.</small>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const URL_FN="https://woafnemdudmfkhagshte.supabase.co/functions/v1/ciclo-interesse";
+let pref="whatsapp";const quer=new Set();
+$("#pref").addEventListener("click",ev=>{const b=ev.target.closest("[data-p]");if(!b)return;pref=b.dataset.p;document.querySelectorAll("#pref .chip").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("#quer").addEventListener("click",ev=>{const b=ev.target.closest("[data-q]");if(!b)return;const q=b.dataset.q;quer.has(q)?quer.delete(q):quer.add(q);b.setAttribute("aria-pressed",quer.has(q))});
+$("#tel").addEventListener("input",ev=>{let d=ev.target.value.replace(/\D/g,"").slice(0,11);ev.target.value=d.length>10?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length>6?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d});
+$("#f").addEventListener("submit",async ev=>{ev.preventDefault();const m=$("#msg");m.textContent="";
+ const nome=$("#nome").value.trim(),email=$("#email").value.trim(),tel=$("#tel").value.trim();
+ if(nome.split(/\s+/).length<2){m.textContent="Escreva nome e sobrenome.";return}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.textContent="Confira o e-mail.";return}
+ if(pref!=="email"&&tel.replace(/\D/g,"").length<10){m.textContent="Coloque o telefone com DDD, ou escolha contato por e-mail.";return}
+ if(!$("#consent").checked){m.textContent="Marque a autorização de contato para enviar.";return}
+ const b=$("#enviar");b.disabled=true;b.textContent="Enviando...";
+ try{const r=await fetch(URL_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome,email,telefone:tel,contato_preferido:pref,quer_organizar:[...quer],objetivo:$("#obj").value.trim(),consentimento:true,site:$("#site").value,origem:new URLSearchParams(location.search).get("de")||"site"})});
+  const d=await r.json().catch(()=>({}));if(!r.ok||d.erro)throw new Error(d.erro||"Não consegui enviar.");
+  $("#f").hidden=true;$("#ok").hidden=false;window.scrollTo(0,0)}
+ catch(e){m.textContent=(e instanceof TypeError)?"Sem conexão agora. Confira a internet e tente de novo.":(e.message||"Não consegui enviar. Tente de novo.");b.disabled=false;b.textContent="Quero o meu"}});
+}
+</script>
+</body>
+</html>
