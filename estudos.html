@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estudos">
+<meta name="theme-color" content="#0b0a1a">
+<title>Ciclo de Estudos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="bmp-auth.js"></script>
+<style>
+/* VOICE: energia de jogo, recompensa em cada toque, sem punição: dia leve também conta.
+   IDEA: aço sendo revenido; cada nível é uma cor de revenido (palha, ouro, bronze, púrpura, azul).
+   PICTURE: três anéis do dia que fecham com confete, barra de XP e cronômetro circular.
+   COLOUR and TYPE: noite índigo com gradientes de revenido; Sora nos números e títulos, Inter no texto.
+   LAYOUT: app de uma coluna, vidro sobre fundo com brilho, abas flutuantes, alvos de 44px. */
+:root{color-scheme:dark;
+--bg:#0b0a1a;--bg2:#141230;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);
+--ink:#f3f1ff;--mute:#a19dc4;--palha:#f5c451;--bronze:#ff8a3d;--roxo:#b65cff;--azul:#4d7cff;--verde:#3ddc97;
+--nav:rgba(20,18,48,.72);--grad:linear-gradient(135deg,var(--palha),var(--bronze) 35%,var(--roxo) 68%,var(--azul))}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.75);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80;--nav:rgba(255,255,255,.82)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f4f2fb;--bg2:#e9e5f8;--card:rgba(255,255,255,.75);--card2:#fff;--line:rgba(30,20,80,.1);--ink:#17132e;--mute:#5f5a80;--nav:rgba(255,255,255,.82)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background:radial-gradient(60vmax 40vmax at 90% -10%,rgba(182,92,255,.28),transparent 60%),radial-gradient(50vmax 40vmax at -10% 30%,rgba(77,124,255,.22),transparent 60%),radial-gradient(40vmax 30vmax at 60% 110%,rgba(255,138,61,.16),transparent 60%),var(--bg);background-attachment:fixed;
+padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3,.num{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em}h2{font-size:22px;font-weight:700}h3{font-size:16px;font-weight:700}
+main{max-width:620px;margin:0 auto;padding:18px 16px}
+.sub{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+button,.chip{font:inherit;font-size:15px;font-weight:600;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 16px;cursor:pointer;transition:transform .12s,background .2s}
+button:active{transform:scale(.95)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.pri{background:var(--grad);border:0;color:#fff;box-shadow:0 8px 24px rgba(182,92,255,.35)}
+.chip[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff}
+input[type=text],input[type=email],input[type=password],input[type=time],textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--card2);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.aviso{font-size:13px;color:var(--mute);margin:6px 0 0}
+[hidden]{display:none!important}
+/* topo */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lvl{display:flex;align-items:center;gap:10px}
+.medalha{width:46px;height:46px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font:800 18px Sora,sans-serif;color:#fff;box-shadow:0 0 0 3px var(--bg),0 0 0 5px rgba(182,92,255,.5),0 0 24px rgba(182,92,255,.6)}
+.fogo{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font:700 15px Sora,sans-serif;white-space:nowrap}
+.fogo svg{width:18px;height:18px}
+.xp{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:12px}
+.xp i{display:block;height:100%;width:0;border-radius:5px;background:var(--grad);transition:width .8s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 0 14px rgba(245,196,81,.6)}
+/* anéis */
+.aneis{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:16px;align-items:center}
+.aneis svg{width:100%;aspect-ratio:1;display:block}
+.aneis circle{fill:none;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.3,1)}
+.leg{display:grid;gap:12px}
+.leg div{display:flex;flex-direction:column}
+.leg b{font:700 22px Sora,sans-serif;font-variant-numeric:tabular-nums}
+.leg span{font-size:13px;color:var(--mute)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media(max-width:380px){.aneis{grid-template-columns:minmax(0,1fr)}.aneis svg{max-width:200px;margin:0 auto}.leg{grid-template-columns:repeat(3,minmax(0,1fr))}.leg b{font-size:18px}}
+.fechado{text-align:center;font:700 15px Sora,sans-serif;margin-top:10px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* remédio */
+.rem-pend{border-color:transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,var(--grad) border-box;border:2px solid transparent;animation:pulso 2.4s infinite}
+@keyframes pulso{50%{box-shadow:0 0 28px rgba(182,92,255,.35)}}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item.feito .t{color:var(--mute);text-decoration:line-through}
+.ok{background:var(--verde);border-color:var(--verde);color:#08281b}
+/* check-in */
+.esc{display:grid;grid-template-columns:72px repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-top:8px}
+.esc .chip{padding:0 6px;font-size:14px}
+.lab{font-size:14px;color:var(--mute)}
+/* missão */
+.missao{position:relative;overflow:hidden;border-radius:24px;padding:18px;margin:12px 0;color:#fff;background:linear-gradient(140deg,#2b2270,#4d7cff)}
+.missao.Forte{background:linear-gradient(140deg,#1d2a8a,#4d7cff 60%,#7aa0ff)}
+.missao.Médio{background:linear-gradient(140deg,#3d1a78,#b65cff 70%,#d48cff)}
+.missao.Leve{background:linear-gradient(140deg,#8a3d12,#ff8a3d 60%,#f5c451)}
+.missao::after{content:"";position:absolute;width:240px;height:240px;right:-80px;top:-90px;border-radius:50%;background:rgba(255,255,255,.12)}
+.missao .k{font-size:13px;opacity:.85;font-weight:600}
+.missao h2{font-size:28px;margin:2px 0 8px}
+.missao button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;backdrop-filter:blur(6px)}
+.missao button[aria-pressed=true]{background:#fff;color:#17132e}
+.missao .go{background:#fff;color:#17132e;border:0;font-size:17px;min-height:52px;padding:0 26px}
+.tarefa{position:relative;z-index:1;background:rgba(0,0,0,.18);border-radius:16px;padding:12px 14px;margin:12px 0;font-size:15px}
+.relogio{position:relative;width:min(220px,62vw);margin:8px auto;z-index:1}
+.relogio svg{width:100%;aspect-ratio:1;display:block;transform:rotate(-90deg)}
+.relogio circle{fill:none;stroke-width:10}
+.relogio .tt{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(40px,13vw,54px)/1 Sora,sans-serif;font-variant-numeric:tabular-nums}
+/* abas */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(440px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;border-radius:24px;background:var(--nav);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:20}
+nav button{border:0;background:none;font-size:12px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:18px}
+nav button[aria-current=true]{color:var(--ink);background:var(--card2)}
+nav button[aria-current=true] svg{stroke:url(#g)}
+nav svg{width:22px;height:22px}
+/* trilhas */
+details.card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+details.card summary::-webkit-details-marker{display:none}
+.mini{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}.mini i{display:block;height:100%;background:var(--grad)}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.ck input{appearance:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--mute);flex:none;margin-top:1px;display:grid;place-items:center;cursor:pointer}
+.ck input:checked{background:var(--grad);border-color:transparent}
+.ck input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ck.feito span{color:var(--mute);text-decoration:line-through}
+/* cards */
+.flash{perspective:1200px;min-height:260px;cursor:pointer;margin:12px 0}
+.flash .in{position:relative;min-height:260px;transition:transform .6s cubic-bezier(.3,.9,.3,1.1);transform-style:preserve-3d}
+.flash.v .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center;border:1px solid var(--line)}
+.frente{background:linear-gradient(150deg,var(--bg2),rgba(182,92,255,.25))}
+.verso{background:linear-gradient(150deg,var(--bg2),rgba(77,124,255,.28));transform:rotateY(180deg)}
+.face .f{font:700 24px/1.2 Sora,sans-serif}.face .en{color:var(--mute);font-size:14px}
+.caixas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.caixas div{background:var(--card2);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:var(--mute)}
+.caixas b{display:block;font:700 18px Sora,sans-serif;color:var(--ink)}
+/* progresso */
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0}.bar .t{width:104px;flex:none;font-size:14px}
+.bar .g{flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar .g i{display:block;height:100%;border-radius:6px;transition:width .8s}
+.bar .n{width:44px;text-align:right;font:600 14px Sora,sans-serif;white-space:nowrap}
+.grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.grade div{aspect-ratio:1;border-radius:7px;background:var(--line)}
+.legenda{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legenda b{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:10px}
+.badge{border-radius:18px;padding:12px 8px;text-align:center;background:var(--card2);border:1px solid var(--line);opacity:.45;filter:grayscale(1)}
+.badge.on{opacity:1;filter:none;background:linear-gradient(160deg,rgba(245,196,81,.18),rgba(182,92,255,.22));border-color:rgba(245,196,81,.45)}
+.badge svg{width:40px;height:40px;display:block;margin:0 auto 6px}
+.badge b{display:block;font-size:13px;line-height:1.2}.badge span{font-size:11px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--card2);border-radius:16px;padding:12px;text-align:center}
+.stats b{display:block;font:800 24px Sora,sans-serif;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{font-size:12px;color:var(--mute)}
+/* recompensas */
+#toasts{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));display:grid;justify-items:center;gap:6px;pointer-events:none;z-index:40}
+.toast{font:800 18px Sora,sans-serif;padding:10px 18px;border-radius:999px;background:var(--grad);color:#fff;box-shadow:0 10px 30px rgba(182,92,255,.5);animation:sobe 1.8s forwards}
+@keyframes sobe{0%{transform:translateY(-20px) scale(.6);opacity:0}15%{transform:none;opacity:1}80%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:39}
+#nivel{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,4,15,.7);backdrop-filter:blur(8px)}
+#nivel .box{text-align:center;padding:30px 24px;border-radius:28px;background:var(--bg2);border:1px solid var(--line);width:min(340px,88vw);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+#nivel .medalha{width:96px;height:96px;font-size:38px;margin:0 auto 14px}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.login{max-width:420px;margin:0 auto;padding:48px 16px}
+.login h1{font-size:40px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5c451"/><stop offset=".4" stop-color="#ff8a3d"/><stop offset=".7" stop-color="#b65cff"/><stop offset="1" stop-color="#4d7cff"/></linearGradient><linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d7cff"/><stop offset="1" stop-color="#b65cff"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#2ec4e6"/></linearGradient><linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5c451"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs></svg>
+<canvas id="fx"></canvas>
+<div id="toasts"></div>
+<div id="nivel" hidden><div class="box"><div class="medalha" id="nvNum">2</div><h2>Subiu de nível</h2><p class="sub" id="nvNome"></p><button class="pri" id="nvOk" style="margin-top:10px;width:100%">Bora continuar</button></div></div>
+
+
+<main id="app">
+  <section id="v-hoje">
+    <div class="top">
+      <div class="lvl"><div class="medalha" id="lvNum">1</div><div><div class="sub" id="data"></div><h3 id="lvNome">Palha</h3></div></div>
+      <div class="fogo"><svg viewBox="0 0 24 24"><path fill="url(#gC)" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9.5z"/></svg><span id="seq">0</span></div>
+    </div>
+    <div class="xp"><i id="xpBar"></i></div>
+    <div class="row sp" style="margin-top:6px"><span class="sub" id="xpTxt"></span><span class="sub" id="xpHoje"></span></div>
+
+    <div class="card">
+      <div class="aneis">
+        <svg viewBox="0 0 200 200" id="aneis"></svg>
+        <div class="leg" id="leg"></div>
+      </div>
+      <div class="fechado" id="fechado" hidden>Dia fechado. Você é brabíssima.</div>
+    </div>
+
+    <div class="card" id="remCard">
+      <div class="row sp"><h3>Remédio de hoje</h3><button id="remEdit" style="min-height:36px;font-size:13px;padding:0 12px">Editar</button></div>
+      <div id="remLista" style="margin-top:4px"></div>
+      <div id="remForm" hidden style="margin-top:10px;display:grid;gap:8px">
+        <div id="remEditLista"></div>
+        <input type="text" id="remNome" placeholder="Nome e dose">
+        <div class="row"><input type="time" id="remHora" value="07:00" style="flex:1"><button class="pri" id="remAdd">Adicionar</button></div>
+      </div>
+    </div>
+
+    <div class="card" id="checkin">
+      <div class="row sp"><h3>Como você está agora?</h3><span class="sub">+10 XP</span></div>
+      <div id="escalas"></div>
+      <div class="row" style="margin-top:12px" id="sint"></div>
+      <p class="aviso">Só você vê. Pulou? O app usa o modo médio.</p>
+    </div>
+
+    <div class="missao Médio" id="modoBox">
+      <div class="k">Missão do dia · modo</div>
+      <h2 id="modoNome">Médio</h2>
+      <div class="row" style="position:relative;z-index:1"><button data-m="Forte">Forte</button><button data-m="Médio">Médio</button><button data-m="Leve">Leve</button></div>
+      <div class="tarefa"><div class="k" id="frenteNome"></div><div id="tarefaTxt" style="font-weight:600;margin-top:2px"></div></div>
+      <div class="relogio"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.2)"/><circle id="relArc" cx="60" cy="60" r="52" stroke="#fff" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="tt" id="tempo">25:00</div></div>
+      <div class="row" style="justify-content:center;position:relative;z-index:1"><button class="go" id="play">Começar</button></div>
+      <div class="row" style="justify-content:center;margin-top:8px;position:relative;z-index:1"><button id="zerar">Zerar</button><button id="feito">Já estudei</button><button id="outra">Outra frente</button></div>
+    </div>
+
+    <div class="card"><div class="row sp"><h3>Hoje</h3><span class="sub" id="minHoje"></span></div><div id="hojeLista" style="margin-top:4px"></div></div>
+  </section>
+
+  <section id="v-trilhas" hidden>
+    <div class="row sp"><h1>Trilhas</h1><span class="sub" id="trTot"></span></div>
+    <p class="sub" style="margin:6px 0 0">Cada item vale 50 XP. Avance quando conseguir explicar em 3 frases.</p>
+    <div id="trilhas"></div>
+  </section>
+
+  <section id="v-cards" hidden>
+    <div class="row sp"><h1>Flashcards</h1><span class="sub" id="cdTot"></span></div>
+    <div class="flash" id="flash" role="button" tabindex="0"><div class="in"><div class="face frente" id="fFrente"></div><div class="face verso" id="fVerso"></div></div></div>
+    <div class="row" id="resp" hidden style="justify-content:center"><button id="errei" style="flex:1">Errei</button><button class="pri" id="acertei" style="flex:1">Acertei</button></div>
+    <div class="card"><h3>Suas caixas</h3><p class="aviso">Acertou, o card sobe de caixa e volta mais tarde. Errou, volta para a caixa 0.</p><div class="caixas" id="caixas"></div></div>
+    <div class="card">
+      <div class="row sp"><h3>Novo card</h3><span class="sub">+5 XP</span></div>
+      <div style="display:grid;gap:8px;margin-top:8px">
+        <input type="text" id="nf" placeholder="Frente (pergunta ou termo)">
+        <input type="text" id="nv" placeholder="Verso (resposta curta)">
+        <div class="row"><button id="add" class="pri">Adicionar</button><span class="sub" id="addMsg"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-semana" hidden>
+    <div class="row sp"><h1>Progresso</h1><span class="sub" id="semData"></span></div>
+    <div class="card"><div class="stats" id="stats"></div></div>
+    <div class="card"><h3>Conquistas</h3><div class="badges" id="badges"></div></div>
+    <div class="card"><h3>Metas da semana</h3><div id="metas"></div></div>
+    <div class="card"><h3>Energia nos últimos 28 dias</h3><p class="aviso">Seu padrão aparece aqui: use para escolher a data da prova e as semanas pesadas.</p><div class="grade" id="grade"></div>
+      <div class="legenda"><span><b style="background:var(--azul)"></b>Forte</span><span><b style="background:var(--roxo)"></b>Médio</span><span><b style="background:var(--palha)"></b>Leve</span></div></div>
+    <div class="card"><h3>Remédio nos últimos 14 dias</h3><div class="grade" id="remGrade"></div>
+      <div class="legenda"><span><b style="background:var(--verde)"></b>Tomou tudo</span><span><b style="background:var(--palha)"></b>Parte</span></div></div>
+    <div class="card">
+      <div class="row sp"><h3>O que aprendi</h3><span class="sub">+20 XP</span></div>
+      <textarea id="aprendi" placeholder="Esta semana eu entendi que..." style="margin-top:8px"></textarea>
+      <div class="row" style="margin-top:8px"><button class="pri" id="salvarAp">Guardar</button></div>
+      <div id="apLista" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h3>Conta</h3>
+      <p class="sub" id="contaEmail" style="margin:4px 0 0"></p>
+      <p class="aviso" id="salvoMsg">Conectando...</p>
+      <div class="row" style="margin-top:10px"><a href="financas" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none">Finanças</a><button id="som" aria-pressed="true">Som ligado</button><button id="sair">Sair</button></div>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-v="hoje" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Hoje</button>
+  <button data-v="trilhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Trilhas</button>
+  <button data-v="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="7" width="14" height="13" rx="3"/><path d="M7 4h11a3 3 0 0 1 3 3v10"/></svg>Cards</button>
+  <button data-v="semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Progresso</button>
+</nav>
+
+<script>
+{
+const FRENTES={mestrado:{n:"Mestrado",meta:3,cor:"var(--azul)"},python:{n:"Python",meta:2,cor:"var(--roxo)"},n2:{n:"N2 de solda",meta:3,cor:"var(--bronze)"},ingles:{n:"Inglês",meta:3,cor:"var(--palha)"}};
+const TRILHAS=[
+ {id:"t0",f:"mestrado",n:"Trilha 0: fundamentos",itens:["Magnetismo nos materiais: domínios, paredes de domínio, histerese, permeabilidade","Correntes parasitas: Faraday, profundidade de penetração, plano de impedância, frequência","Sinal no tempo e na frequência: FFT, espectrograma, filtro (só o conceito)","Microestrutura dos aços HP: carbonetos primários e secundários, Nb e Ti, estados I a VI","Produto: resumo de uma página sobre por que o envelhecimento do HP muda o sinal"]},
+ {id:"t1",f:"mestrado",n:"Trilha 1: correntes parasitas e ML em tubos HP",itens:["Ler: State of Aging Classification of Modified-HP Steel Tubes by Eddy Current Test Applying ML (2023)","Ler: Microstructural Investigation of the Magnetic Behavior of a Modified HP-NbTi Steel (2021)","Ler: Eddy current NDT for inspection of reformer tubes applying machine learning (2024)","Ler: Portable Eddy Current Inspection System with Real-Time SVM Classification (2024)","Ler: Eddy currents operation parameters optimization (2024)","Produto: classificador SVM simples em Python"]},
+ {id:"t2",f:"mestrado",n:"Trilha 2: Barkhausen e hidrogênio",itens:["Revisar dano por hidrogênio: fragilização, HIC, empolamento, HTHA (exemplos de HDT)","Ler: Evaluation of Hydrogen-Induced Degradation of Steel Through Multispectral Analysis of MBN (2024)","Ler: Numerical Model of Eddy Current Inspection with DC Magnetic Field Associated (2021)","Produto: espectrograma antes e depois de um dano simulado"]},
+ {id:"t3",f:"mestrado",n:"Trilha 3: inspeção de soldas",itens:["Conceitos: PoD, a90/95, TFM, microtomografia","Ler: Stage 1 Round-Robin Report on TFM for Sizing Flaws in PoD (2023)","Ler: A MicroCT-Anchored Framework for CRA-Clad Weld Inspection (2026)","Ligar com o N2: descontinuidades, critérios de aceitação, macrografia","Produto: curva PoD em Python"]},
+ {id:"py",f:"python",n:"Trilha Python",itens:["Gerar e plotar um sinal senoidal com ruído (numpy, matplotlib)","FFT e espectrograma do sinal (scipy.signal)","Simular o plano de impedância variando a frequência","Classificador SVM com 3 estados sintéticos (scikit-learn)","Curva PoD por regressão logística (statsmodels)","Painel com seus resultados (portfólio do mestrado)"]},
+ {id:"n2",f:"n2",n:"N2 de solda",itens:["Confirmar com a FBTS se você se enquadra na Rota Alternativa","Teórica 2","Consumíveis 2","Qualificações (EPS, RQPS, variáveis essenciais do ASME IX)","Macrografia","Documentos Técnicos 2","Norma/Código (consulta ao ASME em inglês)"]},
+ {id:"en",f:"ingles",n:"Inglês",itens:["Retomar o curso da Hashtag Treinamentos: próxima aula","Ler em voz alta o resumo de um artigo da Trilha 1","Montar glossário inglês e português dos termos dos artigos"]}
+];
+const LEVE={mestrado:"Revisar 5 flashcards de fundamentos ou reler um resumo seu",python:"Rodar de novo um código pronto e mudar um parâmetro",n2:"Revisar 5 flashcards de soldagem",ingles:"Uma aula curta da Hashtag ou um vídeo técnico em inglês"};
+const CARDS=[
+["Efeito pelicular","Skin effect","As correntes parasitas se concentram na superfície. A profundidade padrão cai quando sobem frequência, condutividade e permeabilidade: δ = 1/√(π f μ σ)."],
+["Plano de impedância","Impedance plane","Gráfico de resistência × reatância indutiva da bobina. Cada variável (condutividade, permeabilidade, lift-off, defeito) move o sinal numa direção."],
+["Lift-off","Lift-off","Variação da distância entre sonda e peça. Gera um sinal forte que pode mascarar o de interesse."],
+["Parede de domínio","Domain wall","Fronteira entre domínios magnéticos com magnetização em direções diferentes. Move-se quando o campo aplicado muda."],
+["Histerese","Hysteresis","Atraso da magnetização em relação ao campo aplicado. A área do laço depende da microestrutura e das tensões."],
+["Ruído magnético de Barkhausen","Magnetic Barkhausen noise (MBN)","Pulsos gerados pelos saltos das paredes de domínio presas em contornos, precipitados e discordâncias. Sensível a microestrutura, tensão e hidrogênio."],
+["Aço HP","HP steel","Aço inoxidável austenítico fundido por centrifugação, por volta de 25Cr 35Ni, usado em tubos de fornos de reforma a vapor."],
+["Estados de envelhecimento do HP","Aging states","Classificação de I a VI da evolução dos carbonetos com tempo e temperatura de serviço. Indica vida remanescente do tubo."],
+["Carbonetos primários e secundários","Primary and secondary carbides","Primários se formam na solidificação, nos contornos. Secundários precipitam em serviço, dentro da matriz, e coalescem com o tempo."],
+["FFT","Fast Fourier Transform","Leva o sinal do tempo para a frequência: mostra quais frequências compõem o sinal."],
+["Espectrograma","Spectrogram","Mapa de como o conteúdo de frequência muda ao longo do tempo."],
+["SVM","Support Vector Machine","Classificador que procura a fronteira com maior margem entre as classes. Usado pelo grupo para separar estados de envelhecimento."],
+["Matriz de confusão","Confusion matrix","Tabela de classe real × classe prevista. Mostra onde o classificador erra."],
+["PoD","Probability of Detection","Probabilidade de um ensaio detectar um defeito em função do tamanho dele."],
+["a90/95","a90/95","Tamanho de defeito detectado com 90% de probabilidade e 95% de confiança."],
+["TFM","Total Focusing Method","Técnica de phased array que foca em todos os pontos da imagem a partir da matriz completa de sinais (FMC)."],
+["Microtomografia","X-ray microCT","Imagem 3D por raios X em alta resolução. Serve de referência para medir o tamanho real do defeito."],
+["HIC","Hydrogen Induced Cracking","Trincas internas em aço carbono causadas por hidrogênio atômico que se acumula em inclusões, típico de meio ácido com H2S."],
+["HTHA","High Temperature Hydrogen Attack","Hidrogênio reage com carbonetos formando metano, causando descarbonetação e fissuras. Avaliado pelas curvas de Nelson (API 941)."],
+["Fragilização por hidrogênio","Hydrogen embrittlement","Perda de ductilidade e tenacidade pela presença de hidrogênio no metal, mais grave em aços de alta resistência."],
+["EPS e RQPS","WPS and PQR","EPS: especificação do procedimento de soldagem. RQPS: registro do teste que qualificou esse procedimento."],
+["Variável essencial","Essential variable","Variável cuja mudança altera as propriedades mecânicas da junta e exige requalificar o procedimento (ASME IX)."],
+["Carbono equivalente (IIW)","Carbon equivalent","CE = C + Mn/6 + (Cr+Mo+V)/5 + (Ni+Cu)/15. Indica temperabilidade e risco de trinca a frio."],
+["ZTA","HAZ","Zona termicamente afetada: metal de base que não fundiu mas teve a microestrutura alterada pelo calor da soldagem."],
+["Macrografia","Macro etch","Corte atacado da junta para ver penetração, ZTA, número de passes e descontinuidades a olho nu ou com pouca ampliação."],
+["Provas do N2 (após N1)","N2 exams","Teórica 2, Consumíveis 2, Qualificações, Macrografia, Documentos Técnicos 2 e Norma/Código."]
+];
+const INT=[0,1,3,7,16,35];
+const NIVEIS=["Palha","Ouro","Bronze","Púrpura","Violeta","Azul","Azul profundo","Aço revenido"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dk=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const addD=(k,n)=>{const d=new Date(k+"T12:00");d.setDate(d.getDate()+n);return dk(d)};
+const segunda=()=>{const d=new Date();const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return dk(d)};
+const vazio=()=>({checkins:{},sessoes:[],trilhas:{},cards:{},meus:[],aprendi:[],modoManual:{},remedios:[],tomadas:{},revisoes:[]});
+let S=vazio(),demo=false,sb=null,somOn=true;
+const hoje=dk();
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+$("#data").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"short"});
+try{somOn=localStorage.getItem("ciclo-som")!=="0"}catch(e){}
+
+function salvar(){if(demo)return;try{localStorage.setItem("ciclo-estudos-cache",JSON.stringify(S))}catch(e){}}
+let fila=Promise.resolve();
+function sync(fn){if(demo||!sb)return;fila=fila.then(async()=>{try{const r=await fn(sb.schema("estudos"));if(r&&r.error)throw r.error;$("#salvoMsg").textContent="Tudo salvo no Supabase."}catch(e){$("#salvoMsg").textContent="Falha ao salvar: "+(e.message||e)}})}
+function syncCheckin(k){const c=S.checkins[k]||{};sync(q=>q.from("checkin").upsert({dia:k,energia:c.e||null,foco:c.f||null,humor:c.h||null,sintomas:c.s||[],modo_manual:S.modoManual[k]||null,atualizado_em:new Date().toISOString()}))}
+
+/* ---------- XP, níveis e recompensas ---------- */
+function modoDo(k){if(S.modoManual[k])return S.modoManual[k];const c=S.checkins[k];if(!c||!c.e)return"Médio";const v=[c.e,c.f||c.e,c.h||c.e];const m=(v[0]+v[1]+v[2])/3;return m>=2.5?"Forte":m>=1.7?"Médio":"Leve"}
+const metaMin=k=>({Forte:50,"Médio":25,Leve:10})[modoDo(k)];
+function aneisDo(k){const min=S.sessoes.filter(x=>x.d===k).reduce((a,x)=>a+x.min,0);
+ const R=S.remedios;let rem;if(R.length){const t=S.tomadas[k]||{};rem=R.filter(r=>t[r.id]).length/R.length}else{const c=S.checkins[k]||{};rem=c.e||c.f||c.h?1:0}
+ const rv=S.revisoes.filter(x=>x.d===k).length;return{est:Math.min(1,min/metaMin(k)),rem:Math.min(1,rem),cd:Math.min(1,rv/5),min,rv}}
+function xpTotal(ateDia){let x=0;const ok=d=>!ateDia||d<=ateDia;
+ for(const k in S.checkins){const c=S.checkins[k];if(ok(k)&&(c.e||c.f||c.h))x+=10}
+ S.sessoes.forEach(s=>{if(ok(s.d))x+=10+s.min});
+ for(const k in S.tomadas)if(ok(k))x+=15*Object.keys(S.tomadas[k]).length;
+ for(const c in S.trilhas)x+=50;
+ x+=S.meus.length*5;S.revisoes.forEach(r=>{if(ok(r.d))x+=r.a?5:3});
+ S.aprendi.forEach(a=>{if(ok(a.d))x+=20});
+ const dias=new Set(S.sessoes.map(s=>s.d));dias.forEach(d=>{if(ok(d)){const a=aneisDo(d);if(a.est>=1&&a.rem>=1&&a.cd>=1)x+=50}});return x}
+const limiar=n=>50*n*(n-1);
+function nivelDe(x){let n=1;while(x>=limiar(n+1))n++;return n}
+const nomeNivel=n=>NIVEIS[Math.min(n-1,NIVEIS.length-1)]+(n>NIVEIS.length?" "+(n-NIVEIS.length+1):"");
+let xpAntes=null;
+function recompensa(){const x=xpTotal();if(xpAntes===null){xpAntes=x;return}const d=x-xpAntes;
+ if(d>0){toast("+"+d+" XP");som(d>=40?2:1);vib()}
+ const na=nivelDe(xpAntes),nn=nivelDe(x);xpAntes=x;
+ if(nn>na){setTimeout(()=>{$("#nvNum").textContent=nn;$("#nvNome").textContent="Agora você é "+nomeNivel(nn)+".";$("#nivel").hidden=false;confete(220);som(3)},500)}
+ const a=aneisDo(hoje);if(a.est>=1&&a.rem>=1&&a.cd>=1&&!fechouHoje){fechouHoje=true;setTimeout(()=>{confete(180);toast("Dia fechado! +50 XP")},300)}
+ else if(d>=30)confete(60)}
+let fechouHoje=false;
+$("#nvOk").addEventListener("click",()=>$("#nivel").hidden=true);
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;$("#toasts").appendChild(e);setTimeout(()=>e.remove(),1900)}
+function vib(){try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
+let ac=null;
+function som(tipo){if(!somOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const notas=tipo===3?[523,659,784,1047]:tipo===2?[659,880]:[880];
+ notas.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;const t=ac.currentTime+i*.09;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
+const cv=$("#fx"),cx=cv.getContext("2d");let parts=[],animando=false;
+function confete(n){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
+ const cores=["#f5c451","#ff8a3d","#b65cff","#4d7cff","#3ddc97","#ffffff"];
+ for(let i=0;i<n;i++)parts.push({x:cv.width/2+(Math.random()-.5)*cv.width*.3,y:cv.height*.35,vx:(Math.random()-.5)*18*devicePixelRatio,vy:(-Math.random()*16-6)*devicePixelRatio,r:(Math.random()*5+3)*devicePixelRatio,c:cores[i%cores.length],a:Math.random()*6,va:(Math.random()-.5)*.4,v:1});
+ if(!animando){animando=true;requestAnimationFrame(passo)}}
+function passo(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.vy+=.5*devicePixelRatio;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.v-=.006;cx.save();cx.globalAlpha=Math.max(0,p.v);cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()});
+ parts=parts.filter(p=>p.v>0&&p.y<cv.height+40);if(parts.length)requestAnimationFrame(passo);else{animando=false;cx.clearRect(0,0,cv.width,cv.height)}}
+
+/* ---------- topo e anéis ---------- */
+function diasEstudados(){return new Set(S.sessoes.map(x=>x.d))}
+function sequencia(){const ds=diasEstudados();let n=0,k=hoje;if(!ds.has(k))k=addD(k,-1);while(ds.has(k)){n++;k=addD(k,-1)}return n}
+function renderTopo(){const x=xpTotal(),n=nivelDe(x),a=limiar(n),b=limiar(n+1);$("#lvNum").textContent=n;$("#lvNome").textContent="Nível "+n+" · "+nomeNivel(n);
+ $("#xpBar").style.width=Math.round((x-a)/(b-a)*100)+"%";$("#xpTxt").textContent=x+" XP · faltam "+(b-x)+" para o nível "+(n+1);
+ const xh=x-xpTotal(addD(hoje,-1));$("#xpHoje").textContent=xh>0?"+"+xh+" hoje":"";$("#seq").textContent=sequencia();
+ const A=aneisDo(hoje);const rs=[[86,"url(#gA)",A.est],[66,"url(#gR)",A.rem],[46,"url(#gC)",A.cd]];
+ $("#aneis").innerHTML=rs.map(([r,c,p])=>{const L=2*Math.PI*r;return `<circle cx="100" cy="100" r="${r}" stroke="var(--line)" stroke-width="16"/><circle cx="100" cy="100" r="${r}" stroke="${c}" stroke-width="16" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L*(1-p)).toFixed(1)}" transform="rotate(-90 100 100)"/>`}).join("");
+ $("#leg").innerHTML=`<div><b>${A.min}/${metaMin(hoje)}</b><span><i class="dot" style="background:var(--azul)"></i>min de estudo</span></div><div><b>${S.remedios.length?Math.round(A.rem*100)+"%":(A.rem?"Feito":"Falta")}</b><span><i class="dot" style="background:var(--verde)"></i>${S.remedios.length?"remédio":"check-in"}</span></div><div><b>${A.rv}/5</b><span><i class="dot" style="background:var(--palha)"></i>cards revisados</span></div>`;
+ const f=A.est>=1&&A.rem>=1&&A.cd>=1;$("#fechado").hidden=!f;if(f)fechouHoje=true}
+
+/* ---------- remédio ---------- */
+function renderRem(){const t=S.tomadas[hoje]||{};const R=S.remedios.slice().sort((a,b)=>a.h.localeCompare(b.h));
+ $("#remLista").innerHTML=R.length?R.map(r=>{const at=t[r.id];return `<div class="item ${at?"feito":""}"><span style="flex:1"><span class="t">${esc(r.n)}</span> <span class="sub">${esc(r.h)}</span>${at?`<br><span class="sub">tomado às ${esc(at)}</span>`:""}</span><button data-tom="${esc(r.id)}" class="${at?"ok":"pri"}">${at?"Tomado":"Tomei · +15"}</button></div>`}).join(""):`<p class="sub" style="margin:6px 0 0">Toque em Editar para cadastrar o remédio e o horário.</p>`;
+ $("#remEditLista").innerHTML=R.map(r=>`<div class="item"><span style="flex:1">${esc(r.n)} · ${esc(r.h)}</span><button data-del="${esc(r.id)}">Remover</button></div>`).join("");
+ $("#remCard").classList.toggle("rem-pend",R.length>0&&R.some(r=>!t[r.id]));
+ let h="";for(let i=13;i>=0;i--){const k=addD(hoje,-i);const tk=S.tomadas[k]||{};const n=R.filter(r=>tk[r.id]).length;const c=!R.length||!n?"":n>=R.length?"var(--verde)":"var(--palha)";h+=`<div title="${k}" style="${c?"background:"+c:""}${k===hoje?";outline:2px solid var(--ink)":""}"></div>`}
+ $("#remGrade").innerHTML=h}
+$("#remCard").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+ if(b.id==="remEdit"){const f=$("#remForm");f.hidden=!f.hidden;b.textContent=f.hidden?"Editar":"Fechar";return}
+ if(b.id==="remAdd"){const n=$("#remNome").value.trim(),h=$("#remHora").value||"07:00";if(!n)return;const id=crypto.randomUUID();S.remedios.push({id,n,h});$("#remNome").value="";sync(q=>q.from("remedio").insert({id,nome:n,horario:h}))}
+ else if(b.dataset.tom){const t=S.tomadas[hoje]=S.tomadas[hoje]||{};const rid=b.dataset.tom;if(t[rid]){delete t[rid];sync(q=>q.from("tomada").delete().eq("remedio_id",rid).eq("dia",hoje))}else{t[rid]=hm();const hr=t[rid];sync(q=>q.from("tomada").upsert({remedio_id:rid,dia:hoje,hora:hr}))}}
+ else if(b.dataset.del){const rid=b.dataset.del;S.remedios=S.remedios.filter(r=>r.id!==rid);sync(q=>q.from("remedio").update({ativo:false}).eq("id",rid))}
+ else return;salvar();renderRem();renderTopo();recompensa()});
+
+/* ---------- check-in ---------- */
+const ESC=[["e","Energia"],["f","Foco"],["h","Humor"]];const SINT=["Cólica","Inchaço","Cansaço","Dor de cabeça","Ansiedade","Sono ruim"];
+function renderCheckin(){const c=S.checkins[hoje]||{};
+ $("#escalas").innerHTML=ESC.map(([k,n])=>`<div class="esc"><span class="lab">${n}</span>${["Baixo","Médio","Alto"].map((t,i)=>`<button class="chip" data-k="${k}" data-v="${i+1}" aria-pressed="${c[k]===i+1}">${t}</button>`).join("")}</div>`).join("");
+ $("#sint").innerHTML=SINT.map(s=>`<button class="chip" style="min-height:38px;font-size:13px;padding:0 12px" data-s="${esc(s)}" aria-pressed="${(c.s||[]).includes(s)}">${esc(s)}</button>`).join("")}
+$("#checkin").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const c=S.checkins[hoje]=S.checkins[hoje]||{};
+ if(b.dataset.k){c[b.dataset.k]=+b.dataset.v;delete S.modoManual[hoje]}
+ else if(b.dataset.s){c.s=c.s||[];const i=c.s.indexOf(b.dataset.s);i<0?c.s.push(b.dataset.s):c.s.splice(i,1)}
+ salvar();syncCheckin(hoje);renderCheckin();renderModo();renderTopo();recompensa()});
+
+/* ---------- missão e cronômetro ---------- */
+let frenteAtual=null;
+function proximoItem(f){for(const t of TRILHAS.filter(t=>t.f===f)){const i=t.itens.findIndex((x,j)=>!S.trilhas[t.id+":"+j]);if(i>=0)return{t,i,txt:t.itens[i]}}return null}
+function sessoesSemana(){const s=segunda();return S.sessoes.filter(x=>x.d>=s)}
+function escolherFrente(pular){const sem=sessoesSemana();const lista=Object.keys(FRENTES).map(f=>({f,r:sem.filter(x=>x.f===f).length/FRENTES[f].meta})).sort((a,b)=>a.r-b.r).map(o=>o.f);
+ if(pular){const i=lista.indexOf(frenteAtual);return lista[(i+1)%lista.length]}return lista[0]}
+let dur=1500,rest=1500,rodando=null,fim=0;
+function renderModo(){const m=modoDo(hoje);$("#modoBox").className="missao "+m;$("#modoNome").textContent=m;
+ if(!frenteAtual)frenteAtual=escolherFrente();const it=proximoItem(frenteAtual);
+ $("#frenteNome").textContent=FRENTES[frenteAtual].n+(it?" · "+it.t.n:"");
+ $("#tarefaTxt").textContent=m==="Leve"?LEVE[frenteAtual]:(it?it.txt:"Revisão livre")+(m==="Forte"?" (2 blocos de 25 min)":"");
+ if(!rodando){dur=m==="Leve"?600:1500;rest=dur;mostrarTempo()}
+ document.querySelectorAll("#modoBox [data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m))}
+$("#modoBox").addEventListener("click",ev=>{const b=ev.target.closest("[data-m]");if(!b)return;S.modoManual[hoje]=b.dataset.m;salvar();syncCheckin(hoje);renderModo();renderTopo()});
+$("#outra").addEventListener("click",()=>{frenteAtual=escolherFrente(true);renderModo()});
+function mostrarTempo(){const m=Math.floor(rest/60),s=rest%60;$("#tempo").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("#relArc").setAttribute("stroke-dashoffset",(326.7*(1-rest/dur)).toFixed(1))}
+function tick(){rest=Math.max(0,Math.round((fim-Date.now())/1000));mostrarTempo();if(rest<=0){parar();registrar(Math.round(dur/60));$("#play").textContent="Começar";rest=dur;setTimeout(mostrarTempo,1500)}}
+function parar(){clearInterval(rodando);rodando=null}
+$("#play").addEventListener("click",()=>{if(rodando){parar();$("#play").textContent="Continuar"}else{fim=Date.now()+rest*1000;rodando=setInterval(tick,500);$("#play").textContent="Pausar";som(1)}});
+$("#zerar").addEventListener("click",()=>{parar();rest=dur;mostrarTempo();$("#play").textContent="Começar"});
+$("#feito").addEventListener("click",()=>{const usado=Math.round((dur-rest)/60);registrar(usado>0?usado:Math.round(dur/60));parar();rest=dur;mostrarTempo();$("#play").textContent="Começar"});
+function registrar(min){const x={d:hoje,f:frenteAtual,min,m:modoDo(hoje)};S.sessoes.push(x);salvar();sync(q=>q.from("sessao").insert({dia:x.d,frente:x.f,minutos:x.min,modo:x.m}));renderHoje();renderTopo();renderSemana();recompensa()}
+function renderHoje(){const hs=S.sessoes.filter(x=>x.d===hoje);$("#minHoje").textContent=hs.reduce((a,x)=>a+x.min,0)+" min";
+ $("#hojeLista").innerHTML=hs.length?hs.map(x=>`<div class="item"><span style="flex:1">${esc(FRENTES[x.f]?.n||x.f)}</span><span class="sub">${x.min} min · ${esc(x.m)}</span></div>`).join(""):`<p class="sub" style="margin:6px 0 0">Nenhuma sessão ainda. Dez minutos já contam.</p>`}
+
+/* ---------- trilhas ---------- */
+function renderTrilhas(){let tf=0,tt=0;const pri=TRILHAS.findIndex(z=>z.itens.some((x,j)=>!S.trilhas[z.id+":"+j]));
+ $("#trilhas").innerHTML=TRILHAS.map((t,ti)=>{const f=t.itens.filter((x,j)=>S.trilhas[t.id+":"+j]).length;tf+=f;tt+=t.itens.length;
+  return `<details class="card" ${ti===pri?"open":""}><summary><div style="flex:1"><h3>${esc(t.n)}</h3><div class="mini"><i style="width:${f/t.itens.length*100}%"></i></div></div><span class="sub">${f}/${t.itens.length}</span></summary>${t.itens.map((x,j)=>{const on=!!S.trilhas[t.id+":"+j];return `<label class="ck ${on?"feito":""}"><input type="checkbox" data-c="${t.id}:${j}" ${on?"checked":""}><span>${esc(x)}</span></label>`}).join("")}</details>`}).join("");
+ $("#trTot").textContent=tf+" de "+tt}
+$("#trilhas").addEventListener("change",ev=>{const c=ev.target.dataset.c;if(!c)return;
+ if(ev.target.checked){S.trilhas[c]=hoje;sync(q=>q.from("trilha_item").upsert({chave:c,feito_em:hoje}))}else{delete S.trilhas[c];sync(q=>q.from("trilha_item").delete().eq("chave",c))}
+ salvar();const open=[...document.querySelectorAll("#trilhas details")].map(d=>d.open);renderTrilhas();document.querySelectorAll("#trilhas details").forEach((d,i)=>d.open=open[i]);renderModo();renderTopo();recompensa();
+ const t=TRILHAS.find(t=>c.startsWith(t.id+":"));if(ev.target.checked&&t&&t.itens.every((x,j)=>S.trilhas[t.id+":"+j])){confete(240);toast(t.n.split(":")[0]+" completa!")}});
+
+/* ---------- cards ---------- */
+function todosCards(){return CARDS.map((c,i)=>({id:"b"+i,f:c[0],en:c[1],v:c[2]})).concat(S.meus.map(c=>({id:"m:"+c.id,f:c.f,en:"",v:c.v})))}
+function devidos(){return todosCards().filter(c=>{const st=S.cards[c.id];return !st||st.prox<=hoje})}
+let cardAtual=null,virado=false;
+function renderCard(){const d=devidos();$("#cdTot").textContent=d.length+" para hoje";virado=false;$("#flash").classList.remove("v");$("#resp").hidden=true;
+ const cx=[0,0,0,0,0,0];todosCards().forEach(c=>cx[(S.cards[c.id]||{cx:0}).cx]++);$("#caixas").innerHTML=cx.map((n,i)=>`<div><b>${n}</b>cx ${i}</div>`).join("");
+ if(!d.length){cardAtual=null;$("#fFrente").innerHTML=`<div class="f">Tudo revisado hoje</div><div class="en">Os próximos voltam conforme a revisão espaçada.</div>`;$("#fVerso").innerHTML="";return}
+ d.sort((a,b)=>((S.cards[a.id]||{}).cx||0)-((S.cards[b.id]||{}).cx||0));cardAtual=d[0];
+ $("#fFrente").innerHTML=`<div class="f">${esc(cardAtual.f)}</div>${cardAtual.en?`<div class="en">${esc(cardAtual.en)}</div>`:""}<div class="sub" style="margin-top:8px">Toque para virar</div>`;
+ $("#fVerso").innerHTML=`<div class="sub">${esc(cardAtual.f)}</div><div style="font-size:17px;line-height:1.45">${esc(cardAtual.v)}</div>`}
+function virar(){if(!cardAtual||virado)return;virado=true;$("#flash").classList.add("v");$("#resp").hidden=false}
+$("#flash").addEventListener("click",virar);$("#flash").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();virar()}});
+function responder(ok){const st=S.cards[cardAtual.id]||{cx:0};st.cx=ok?Math.min(5,st.cx+1):0;st.prox=addD(hoje,ok?INT[st.cx]:1);S.cards[cardAtual.id]=st;const ch=cardAtual.id;
+ S.revisoes.push({d:hoje,a:ok});salvar();sync(q=>q.from("card_revisao").upsert({card_chave:ch,caixa:st.cx,proxima:st.prox}));sync(q=>q.from("revisao_log").insert({dia:hoje,card_chave:ch,acertou:ok}));
+ renderCard();renderTopo();recompensa()}
+$("#acertei").addEventListener("click",()=>responder(true));$("#errei").addEventListener("click",()=>responder(false));
+$("#add").addEventListener("click",()=>{const f=$("#nf").value.trim(),v=$("#nv").value.trim();if(!f||!v){$("#addMsg").textContent="Preencha frente e verso.";return}
+ const id=crypto.randomUUID();S.meus.push({id,f,v});$("#nf").value="";$("#nv").value="";$("#addMsg").textContent="Card adicionado.";salvar();sync(q=>q.from("card").insert({id,frente:f,verso:v}));renderCard();renderTopo();recompensa()});
+
+/* ---------- progresso e conquistas ---------- */
+function seqRem(){if(!S.remedios.length)return 0;let n=0,k=hoje;const tudo=d=>{const t=S.tomadas[d]||{};return S.remedios.every(r=>t[r.id])};if(!tudo(k))k=addD(k,-1);while(tudo(k)){n++;k=addD(k,-1)}return n}
+function badges(){const min=S.sessoes.reduce((a,x)=>a+x.min,0),sq=sequencia(),ti=Object.keys(S.trilhas).length,rv=S.revisoes.length,sem=sessoesSemana();
+ const t0=TRILHAS[0].itens.every((x,j)=>S.trilhas["t0:"+j]);const semOk=Object.keys(FRENTES).every(f=>sem.filter(x=>x.f===f).length>=FRENTES[f].meta);
+ return[["Primeira faísca","1ª sessão",S.sessoes.length>=1],["3 dias seguidos","sequência",sq>=3],["Semana em brasa","7 dias seguidos",sq>=7],["Aço forjado","30 dias seguidos",sq>=30],
+ ["10 horas","de estudo",min>=600],["50 horas","de estudo",min>=3000],["Fundamentos","Trilha 0 completa",t0],["Desbravadora","10 itens de trilha",ti>=10],
+ ["Memória viva","50 revisões",rv>=50],["Cuidado diário","remédio 7 dias",seqRem()>=7],["Reflexão","1º aprendizado",S.aprendi.length>=1],["Semana cheia","todas as metas",semOk]]}
+const ICON=on=>`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="${on?"url(#g)":"var(--line)"}"/><path d="M24 12l3.5 7.5 8 1-6 5.5 1.6 8L24 30l-7.1 4 1.6-8-6-5.5 8-1z" fill="${on?"#fff":"var(--mute)"}"/></svg>`;
+function renderSemana(){const s=segunda();$("#semData").textContent="semana desde "+new Date(s+"T12:00").toLocaleDateString("pt-BR",{day:"numeric",month:"short"});
+ const sem=sessoesSemana();const min=S.sessoes.reduce((a,x)=>a+x.min,0);
+ $("#stats").innerHTML=`<div><b>${(min/60).toFixed(1)}h</b><span>estudadas</span></div><div><b>${diasEstudados().size}</b><span>dias com estudo</span></div><div><b>${S.revisoes.length}</b><span>cards revisados</span></div>`;
+ $("#badges").innerHTML=badges().map(([n,d,on])=>`<div class="badge ${on?"on":""}">${ICON(on)}<b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("");
+ $("#metas").innerHTML=Object.entries(FRENTES).map(([k,f])=>{const n=sem.filter(x=>x.f===k).length;return `<div class="bar"><span class="t">${f.n}</span><span class="g"><i style="width:${Math.min(100,n/f.meta*100)}%;background:${f.cor}"></i></span><span class="n">${n}/${f.meta}</span></div>`}).join("");
+ const cor={Forte:"var(--azul)","Médio":"var(--roxo)",Leve:"var(--palha)"};let h="";
+ for(let i=27;i>=0;i--){const k=addD(hoje,-i);const m=S.checkins[k]&&S.checkins[k].e?modoDo(k):null;h+=`<div title="${k}" style="${m?"background:"+cor[m]:""}${k===hoje?";outline:2px solid var(--ink)":""}"></div>`}
+ $("#grade").innerHTML=h;
+ $("#apLista").innerHTML=S.aprendi.slice().reverse().slice(0,6).map(a=>`<div class="item"><span><b>${esc(new Date(a.d+"T12:00").toLocaleDateString("pt-BR",{day:"numeric",month:"short"}))}</b> ${esc(a.t)}</span></div>`).join("")}
+$("#salvarAp").addEventListener("click",()=>{const t=$("#aprendi").value.trim();if(!t)return;S.aprendi.push({d:hoje,t});$("#aprendi").value="";salvar();sync(q=>q.from("aprendizado").insert({dia:hoje,texto:t}));renderSemana();renderTopo();recompensa()});
+$("#som").addEventListener("click",ev=>{somOn=!somOn;ev.currentTarget.textContent=somOn?"Som ligado":"Som desligado";ev.currentTarget.setAttribute("aria-pressed",somOn);try{localStorage.setItem("ciclo-som",somOn?"1":"0")}catch(e){}});
+$("#som").textContent=somOn?"Som ligado":"Som desligado";
+
+/* ---------- navegação ---------- */
+const VIEWS=["hoje","trilhas","cards","semana"];
+function ir(v){if(!VIEWS.includes(v))v="hoje";VIEWS.forEach(x=>$("#v-"+x).hidden=x!==v);document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));window.scrollTo(0,0)}
+$("#nav").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;location.hash=b.dataset.v;ir(b.dataset.v)});
+window.addEventListener("hashchange",()=>ir(location.hash.slice(1)));
+function tudo(){renderRem();renderCheckin();renderModo();renderHoje();renderTrilhas();renderCard();renderSemana();renderTopo();xpAntes=xpTotal()}
+
+/* ---------- login e dados ---------- */
+function telaLogin(sim){$("#app").hidden=sim;$("#nav").hidden=sim}
+function carregarDemo(){demo=true;const D=vazio();const fr=["mestrado","n2","python","ingles","mestrado","n2"];
+ for(let i=1;i<=9;i++){const k=addD(hoje,-i);D.checkins[k]={e:1+i%3,f:2,h:1+(i+1)%3,s:[]};D.sessoes.push({d:k,f:fr[i%6],min:i%3?25:10,m:"Médio"});for(let j=0;j<4;j++)D.revisoes.push({d:k,a:j%2===0})}
+ D.remedios=[{id:"demo1",n:"Remédio (exemplo)",h:"07:00"}];for(let i=1;i<=9;i++)D.tomadas[addD(hoje,-i)]={demo1:"07:10"};
+ D.trilhas={"t0:0":hoje,"t0:1":hoje};D.aprendi=[{d:addD(hoje,-2),t:"Profundidade de penetração cai quando a frequência sobe."}];
+ S=D;$("#contaEmail").textContent="Modo demonstração: nada é salvo.";$("#salvoMsg").textContent="Entre com sua conta para salvar de verdade.";telaLogin(false);tudo()}
+async function puxar(){const q=sb.schema("estudos");const ini=addD(hoje,-180);
+ const rs=await Promise.all([q.from("checkin").select("*").gte("dia",ini),q.from("sessao").select("dia,frente,minutos,modo"),q.from("remedio").select("id,nome,horario").eq("ativo",true),q.from("tomada").select("remedio_id,dia,hora").gte("dia",ini),q.from("trilha_item").select("chave,feito_em"),q.from("card").select("id,frente,verso").order("criado_em"),q.from("card_revisao").select("card_chave,caixa,proxima"),q.from("aprendizado").select("dia,texto").order("criado_em"),q.from("revisao_log").select("dia,acertou")]);
+ const err=rs.find(r=>r.error);if(err)throw err.error;const [ck,se,re,to,tr,ca,cr,ap,rl]=rs.map(r=>r.data);const N=vazio();
+ ck.forEach(c=>{N.checkins[c.dia]={e:c.energia||undefined,f:c.foco||undefined,h:c.humor||undefined,s:c.sintomas||[]};if(c.modo_manual)N.modoManual[c.dia]=c.modo_manual});
+ N.sessoes=se.map(x=>({d:x.dia,f:x.frente,min:x.minutos,m:x.modo}));N.remedios=re.map(r=>({id:r.id,n:r.nome,h:String(r.horario).slice(0,5)}));
+ to.forEach(t=>{(N.tomadas[t.dia]=N.tomadas[t.dia]||{})[t.remedio_id]=String(t.hora).slice(0,5)});tr.forEach(t=>N.trilhas[t.chave]=t.feito_em);
+ N.meus=ca.map(c=>({id:c.id,f:c.frente,v:c.verso}));cr.forEach(c=>N.cards[c.card_chave]={cx:c.caixa,prox:c.proxima});
+ N.aprendi=ap.map(a=>({d:a.dia,t:a.texto}));N.revisoes=rl.map(r=>({d:r.dia,a:r.acertou}));
+ S=N;salvar();tudo();$("#salvoMsg").textContent="Tudo salvo no Supabase."}
+$("#sair").addEventListener("click",()=>{if(demo||!window.bmpAuth){location.href="login";return}try{localStorage.removeItem("ciclo-estudos-cache")}catch(e){}window.bmpAuth.sair()});
+ir(location.hash.slice(1));
+if(new URLSearchParams(location.search).has("demo")||!window.bmpAuth){carregarDemo()}
+else{telaLogin(true);try{const t=localStorage.getItem("ciclo-estudos-cache");if(t){S=Object.assign(vazio(),JSON.parse(t))}}catch(e){}
+ window.bmpAuth.exigir().then(ses=>{sb=window.bmpAuth.sb;telaLogin(false);$("#contaEmail").textContent=ses.user.email||"";tudo();puxar().catch(e=>$("#salvoMsg").textContent="Não consegui carregar: "+(e.message||e))})}
+}
+</script>
+</body>
+</html>
