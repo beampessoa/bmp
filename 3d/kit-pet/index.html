@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="espera">
+<head>
+<meta charset="utf-8">
+<base href="/3d/kit-pet/">
+<meta name="robots" content="noindex">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/bmp-auth.js"></script>
+<script src="/3d/comum/porta.js"></script>
+<title>Kit pet Printilda</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../comum/printilda.webp">
+<link rel="stylesheet" href="../comum/comum.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<nav id="menu" aria-label="Geradores"><a class="casa" href="/3d"><img src="../comum/printilda.webp" width="34" height="35" alt="">Printilda Lab</a><a href="/3d/canecas">Canecas</a><a href="/3d/vasos">Vasos</a><a href="/3d/kit-pet" aria-current=page>Kit pet</a></nav>
+<main>
+  <section id="palco" aria-label="Prévia em 3D">
+    <canvas id="cena"></canvas>
+    <div id="legenda"><span>Plaquinha</span><span>Chaveiro do tutor</span></div>
+    <div id="vistas">
+      <button type="button" data-v="frente" aria-pressed="true">Frente</button>
+      <button type="button" data-v="verso" aria-pressed="false">Verso</button>
+    </div>
+    <div id="espera" role="status"><b id="esperaTxt">Acordando a Printilda…</b><i><u id="barra"></u></i></div>
+  </section>
+
+  <form id="f" autocomplete="off" novalidate>
+    <header>
+      <img src="../comum/printilda.webp" width="84" height="86" alt="Printilda, a mascote da Printilda Lab">
+      <div><h1>Kit pet</h1><p>Plaquinha de coleira e chaveiro igual para o tutor.</p></div>
+    </header>
+
+    <section>
+      <h2><b>1</b>Dados</h2>
+      <label for="nome">Nome do pet <span id="conta">0 de 12</span></label>
+      <input id="nome" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="Ex.: Mel">
+      <p class="erro" id="erroNome" role="status"></p>
+      <label for="fone">Telefone com DDD <span>vai no verso</span></label>
+      <input id="fone" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="done" placeholder="(27) 99999-9999">
+      <p class="erro" id="erroFone" role="status"></p>
+    </section>
+
+    <section>
+      <h2><b>2</b>Modelo</h2>
+      <h3>Formato</h3>
+      <div class="linha" id="formato"></div>
+      <h3>Tamanho da plaquinha</h3>
+      <div class="linha" id="tamanho"></div>
+      <h3>NFC</h3>
+      <div class="linha" id="nfc"></div>
+      <p>O que está apagado entra depois que esta primeira peça for impressa e aprovada.</p>
+      <h3>Letra</h3>
+      <div id="fonte"></div>
+      <h3>Cor da base</h3>
+      <div class="linha cores" id="corBase"></div>
+      <h3>Cor do texto</h3>
+      <div class="linha cores" id="corTexto"></div>
+      <p class="erro" id="erroCor" role="status"></p>
+      <h3>Logo</h3>
+      <label class="check" for="logo"><input type="checkbox" id="logo" checked>Logo da Printilda Lab no verso do chaveiro</label>
+    </section>
+
+    <section id="p3">
+      <h2><b>3</b>Conferir</h2>
+      <div id="avisos"></div>
+      <dl id="grande"><dt>Nome</dt><dd id="gNome"></dd><dt>Telefone</dt><dd id="gFone"></dd></dl>
+      <label class="check" for="ok"><input type="checkbox" id="ok" disabled>Conferi com o cliente</label>
+      <p id="dica"></p>
+    </section>
+
+    <section>
+      <h2><b>4</b>Baixar</h2>
+      <div class="baixar">
+        <button type="button" id="b3mf" class="forte" disabled>Baixar 3MF<small>duas cores, para o Bambu Studio</small></button>
+        <button type="button" id="bstl" disabled>Baixar STL<small>um arquivo por cor, em zip</small></button>
+      </div>
+      <p id="estado" role="status"></p>
+      <ul id="ficha">
+        <li>PLA, bico 0,4 mm e camada de 0,2 mm. Imprime deitado e sem suporte.</li>
+        <li>São 4 paredes, para o furo da argola sair maciço. Use argola de metal.</li>
+        <li>No Bambu Studio, a base é o filamento 1 e o texto é o filamento 2.</li>
+      </ul>
+      <p>O nome e o telefone ficam só nesta tela. Nada é salvo nem enviado: ao fechar a página, some.</p>
+    </section>
+  </form>
+</main>
+<script src="../comum/baixar.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@
     var r = await sb.auth.getSession();
     var ses = r && r.data && r.data.session;
     if (!ses) {
-      location.href = "login?volta=" + encodeURIComponent(location.pathname + location.hash);
+      location.href = "/login?volta=" + encodeURIComponent(location.pathname + location.hash);
       return new Promise(function () {});
     }
     try { localStorage.setItem("bmp-ultima", location.pathname); } catch (e) {}
@@ -17,7 +17,7 @@
   }
   async function sair() {
     await sb.auth.signOut();
-    location.href = "login";
+    location.href = "/login";
   }
   window.bmpAuth = { sb: sb, exigir: exigir, sair: sair };
 })();

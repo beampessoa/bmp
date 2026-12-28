@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="espera">
+<head>
+<meta charset="utf-8">
+<base href="/3d/canecas/">
+<meta name="robots" content="noindex">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/bmp-auth.js"></script>
+<script src="/3d/comum/porta.js"></script>
+<title>Canecas Printilda</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../comum/printilda.webp">
+<link rel="stylesheet" href="../comum/comum.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-estado="carregando">
+<nav id="menu" aria-label="Geradores"><a class="casa" href="/3d"><img src="../comum/printilda.webp" width="34" height="35" alt="">Printilda Lab</a><a href="/3d/canecas" aria-current=page>Canecas</a><a href="/3d/vasos">Vasos</a><a href="/3d/kit-pet">Kit pet</a></nav>
+<header>
+  <h1>Monte a sua caneca</h1>
+  <span class="estado" id="estado" role="status">Acordando a Printilda…</span>
+</header>
+<main>
+  <aside id="painel"></aside>
+  <section class="palco" aria-label="Caneca em 3D">
+    <canvas id="tela"></canvas>
+    <div class="leitura" id="leitura"></div>
+    <div class="diagnostico" id="diagnostico"></div>
+    <div class="acoes">
+      <button id="btn-scad">Baixar .scad</button>
+      <button id="btn-stl" class="principal">Exportar STL</button>
+    </div>
+  </section>
+</main>
+<script src="../comum/baixar.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
