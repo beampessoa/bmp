@@ -12,6 +12,7 @@
       location.href = "login?volta=" + encodeURIComponent(location.pathname + location.hash);
       return new Promise(function () {});
     }
+    try { localStorage.setItem("bmp-ultima", location.pathname); } catch (e) {}
     return ses;
   }
   async function sair() {

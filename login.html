@@ -48,15 +48,21 @@ button:focus-visible,input:focus-visible{outline:3px solid #4d7cff;outline-offse
 </main>
 <script>
 {
-const volta=(()=>{const v=new URLSearchParams(location.search).get("volta")||"/estudos";return v.startsWith("/")&&!v.startsWith("//")?v:"/estudos"})();
+const seguro=v=>v&&v.startsWith("/")&&!/^\/[\/\\]/.test(v)&&!v.startsWith("/login")?v:null;
+const pedido=seguro(new URLSearchParams(location.search).get("volta"));
+let volta=pedido||(()=>{try{return seguro(localStorage.getItem("bmp-ultima"))}catch(e){return null}})()||"/estudos";
+// Sem página pedida nem última visita: quem tem um plano vai direto para o Plano.
+async function destino(){if(pedido)return pedido;try{if(seguro(localStorage.getItem("bmp-ultima")))return volta}catch(e){}
+ try{const q=window.bmpAuth.sb.schema("pessoal");const [c,p]=await Promise.all([q.from("escada_contrato").select("id",{count:"exact",head:true}),q.from("escada_plano").select("user_id",{count:"exact",head:true})]);
+  if((c.count||0)+(p.count||0)>0)return "/plano"}catch(e){}return "/estudos"}
 const msg=t=>document.getElementById("msg").textContent=t;
 const A=window.bmpAuth;
 if(!A){msg("Não consegui carregar o login. Confira a internet e recarregue.")}
 else{
- A.sb.auth.getSession().then(r=>{if(r.data&&r.data.session)location.replace(volta)});
+ A.sb.auth.getSession().then(async r=>{if(r.data&&r.data.session)location.replace(await destino())});
  document.getElementById("f").addEventListener("submit",async ev=>{ev.preventDefault();msg("Entrando...");
   const {error}=await A.sb.auth.signInWithPassword({email:document.getElementById("email").value.trim(),password:document.getElementById("senha").value});
-  if(error)msg("Não entrou: "+error.message);else location.replace(volta)});
+  if(error)msg("Não entrou: "+error.message);else location.replace(await destino())});
  document.getElementById("link").addEventListener("click",async()=>{const em=document.getElementById("email").value.trim();if(!em){msg("Digite o e-mail.");return}
   const {error}=await A.sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+volta,shouldCreateUser:false}});
   msg(error?"Erro: "+error.message:"Link enviado. Abra o e-mail neste aparelho.")});
