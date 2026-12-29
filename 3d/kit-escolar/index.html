@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="espera">
+<head>
+<meta charset="utf-8">
+<base href="/3d/kit-escolar/">
+<meta name="robots" content="noindex">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/bmp-auth.js"></script>
+<script src="/3d/comum/porta.js"></script>
+<title>Kit volta às aulas Printilda</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../comum/printilda.webp">
+<link rel="stylesheet" href="../comum/comum.css">
+<link rel="stylesheet" href="../kit-pet/estilo.css">
+<style>#vistas.muitas{left:8px;right:8px;flex-wrap:wrap}#vistas.muitas button{min-height:44px;padding:6px 13px}@media(max-width:899px){#palco{height:44svh}#vistas.muitas{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;pointer-events:auto}#vistas.muitas button{flex:none}}</style>
+</head>
+<body>
+<nav id="menu" aria-label="Geradores"><a class="casa" href="/3d"><img src="../comum/printilda.webp" width="34" height="35" alt="">Printilda Lab</a><a href="/3d/canecas">Canecas</a><a href="/3d/vasos">Vasos</a><a href="/3d/kit-pet">Kit pet</a><a href="/3d/kit-escolar" aria-current=page>Kit escolar</a></nav>
+<main>
+  <section id="palco" aria-label="Prévia em 3D">
+    <canvas id="cena"></canvas>
+    <div id="vistas" class="muitas"></div>
+    <div id="espera" role="status"><b id="esperaTxt">Acordando a Printilda…</b><i><u id="barra"></u></i></div>
+  </section>
+
+  <form id="f" autocomplete="off" novalidate>
+    <header>
+      <img src="../comum/printilda.webp" width="84" height="86" alt="Printilda, a mascote da Printilda Lab">
+      <div><h1>Kit volta às aulas</h1><p>Porta-lápis, estojo, estêncil e pecinhas com o nome da criança, em oito temas.</p></div>
+    </header>
+
+    <section>
+      <h2><b>1</b>Dados</h2>
+      <label for="nome">Nome da criança <span id="conta">0 de 12</span></label>
+      <input id="nome" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="Ex.: Helena">
+      <p class="erro" id="erroNome" role="status"></p>
+      <label for="turma">Turma <span>opcional, na etiqueta</span></label>
+      <input id="turma" type="text" maxlength="16" autocomplete="off" enterkeyhint="next" placeholder="Ex.: Turma 3">
+      <p class="erro" id="erroTurma" role="status"></p>
+      <label for="fone">Telefone do responsável <span>opcional, no verso da etiqueta</span></label>
+      <input id="fone" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="done" placeholder="(27) 99999-9999">
+      <p class="erro" id="erroFone" role="status"></p>
+    </section>
+
+    <section>
+      <h2><b>2</b>Modelo</h2>
+      <h3>Tema</h3>
+      <div class="linha" id="tema"></div>
+      <h3>Letra</h3>
+      <div id="fonte"></div>
+      <h3>Cor principal</h3>
+      <div class="linha cores" id="cor0"></div>
+      <h3>Cor do nome</h3>
+      <div class="linha cores" id="cor1"></div>
+      <h3 id="rot2"></h3>
+      <div class="linha cores" id="cor2"></div>
+      <p class="erro" id="erroCor" role="status"></p>
+    </section>
+
+    <section id="p3">
+      <h2><b>3</b>Conferir</h2>
+      <div id="avisos"></div>
+      <dl id="grande"><dt>Nome</dt><dd id="gNome"></dd><dt>Turma</dt><dd id="gTurma"></dd><dt>Telefone</dt><dd id="gFone"></dd></dl>
+      <label class="check" for="ok"><input type="checkbox" id="ok" disabled>Conferi com o cliente</label>
+      <p id="dica"></p>
+    </section>
+
+    <section>
+      <h2><b>4</b>Baixar</h2>
+      <div class="baixar">
+        <h3>Para deixar em estoque, sem nome</h3>
+        <label class="check" for="liso" id="rotLiso"><input type="checkbox" id="liso">Porta-lápis em uma cor só, sem troca de cor</label>
+        <button type="button" id="bporta" disabled>Porta-lápis em 3MF<small id="q1"></small></button>
+        <button type="button" id="bfrente" disabled>Desenho da frente em 3MF<small id="q2"></small></button>
+        <h3>Estojo, também para estoque</h3>
+        <button type="button" id="bcaixa" disabled>Caixa do estojo em 3MF<small>uma cor, a de detalhe</small></button>
+        <button type="button" id="btampa" disabled>Tampa do estojo em 3MF<small id="q5"></small></button>
+        <h3>Estojos coelhinho e nuvem, iguais em todos os temas, para estoque</h3>
+        <button type="button" id="bcoelhoc" disabled>Caixa do coelhinho em 3MF<small>uma cor, a principal</small></button>
+        <button type="button" id="bcoelhot" disabled>Tampa do coelhinho em 3MF<small>três cores, só nas 3 primeiras camadas</small></button>
+        <button type="button" id="bnuvemc" disabled>Caixa da nuvem em 3MF<small>uma cor, a principal</small></button>
+        <button type="button" id="bnuvemt" disabled>Tampa da nuvem em 3MF<small>três cores, só nas 3 primeiras camadas</small></button>
+        <h3>Estojos com tampa estampada, já nas cores da foto, para estoque</h3>
+        <img src="estojos/estampados.webp" alt="Quatro estojos: espaço, laços, dinossauros e arco-íris" width="900" height="738" loading="lazy" style="width:100%;height:auto;border-radius:14px">
+        <button type="button" data-pronto="lacos-tampa">Tampa de laços em 3MF<small>duas cores, 3 trocas</small></button>
+        <button type="button" data-pronto="lacos-caixa-e-puxador">Caixa e puxador de laços em 3MF<small>uma cor, sem troca</small></button>
+        <button type="button" data-pronto="dinossauros-tampa">Tampa de dinossauros em 3MF<small>duas cores, 3 trocas</small></button>
+        <button type="button" data-pronto="dinossauros-caixa-e-puxador">Caixa e puxador de dinossauros em 3MF<small>uma cor, sem troca</small></button>
+        <button type="button" data-pronto="espaco-tampa">Tampa de espaço em 3MF<small>três cores, 6 trocas</small></button>
+        <button type="button" data-pronto="espaco-caixa-e-puxador">Caixa e puxador de espaço em 3MF<small>uma cor, sem troca</small></button>
+        <button type="button" data-pronto="arco-iris-tampa">Tampa de arco-íris em 3MF<small>três cores, 6 trocas</small></button>
+        <button type="button" data-pronto="arco-iris-caixa-e-puxador">Caixa e puxador de arco-íris em 3MF<small>uma cor, sem troca</small></button>
+        <h3>Facetado, igual em todos os temas, para estoque</h3>
+        <button type="button" id="bfacetado" disabled>Porta-lápis facetado em 3MF<small>uma cor, a principal</small></button>
+        <h3>Clipes marcadores, iguais em todos os temas, para estoque</h3>
+        <button type="button" id="bclipes" disabled>4 clipes em 3MF<small>uma cor, a principal</small></button>
+        <h3>Para o pedido, com o nome</h3>
+        <button type="button" id="bpassa" disabled>Plaquinha de passar em 3MF<small>duas cores, para elástico ou alça de até 2 cm</small></button>
+        <button type="button" id="bestencil" disabled>Estêncil de caderno em 3MF<small>uma cor, nome gravado</small></button>
+        <button type="button" id="bnome" disabled>Só a plaquinha do nome em 3MF<small>duas cores</small></button>
+        <button type="button" id="bpecinhas" class="forte" disabled>Plaquinha do nome e pecinhas em 3MF<small id="q3"></small></button>
+        <button type="button" id="bstl" disabled>Tudo em STL<small>um arquivo por cor, em zip</small></button>
+      </div>
+      <p id="estado" role="status"></p>
+      <ul id="ficha">
+        <li>PLA, bico 0,4 mm e camada de 0,2 mm. Nada precisa de suporte.</li>
+        <li>Para estoque, não precisa digitar nome. No Bambu Studio, clone o desenho para fazer vários na mesma mesa.</li>
+        <li>O desenho da frente é impresso deitado e encaixa no trilho do porta-lápis, de cima para baixo.</li>
+        <li id="comoCola"></li>
+        <li>No porta-lápis facetado, cole a mesma plaquinha do nome. No estêncil, confira a régua com uma de verdade antes de vender.</li>
+        <li>As tampas do coelhinho e da nuvem são impressas com o desenho virado para a mesa. O nome é a mesma plaquinha, colada no rebaixo. Imprima um estojo e teste a tampa antes de fazer estoque.</li>
+        <li>Nos estojos estampados, as cores são fixas aqui e mudam no Bambu Studio. O puxador entra nos dois furos da tampa, com cola instantânea. O nome é a plaquinha de sempre, colada no rebaixo. Imprima um e teste a tampa e o puxador antes de fazer estoque.</li>
+        <li>Os clipes são de encaixar no papel. Teste um antes de fazer estoque e não force a lingueta.</li>
+        <li>O estojo é um primeiro modelo, ainda sem teste impresso. Imprima um e teste a tampa antes de fazer estoque. Por dentro tem 19,6 x 6,2 x 2,6 cm.</li>
+        <li>No foguete, ligue a aba (brim) no porta-lápis, para as asas ficarem firmes na mesa.</li>
+        <li>O furo do nome no lápis é para lápis comum, de até 7,3 mm. Teste um antes de fazer vários.</li>
+        <li>Use argola de metal na etiqueta, no chaveiro e no pingente. São peças pequenas, não servem para menores de 3 anos.</li>
+      </ul>
+      <p>Os dados ficam só nesta tela. Nada é salvo nem enviado: ao fechar a página, some.</p>
+    </section>
+  </form>
+</main>
+<script src="../comum/baixar.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

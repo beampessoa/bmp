@@ -1,0 +1,610 @@
+/* =========================================================
+   Kit volta às aulas · Printilda Lab
+   Desenho próprio, tudo no tema lápis. Medidas em mm.
+
+   0 porta-lápis   um lápis gordinho em pé na própria borracha
+   1 plaquinha     nome que desliza no trilho do porta-lápis
+   2 etiqueta      caderno espiral para a mochila
+   3 nome no lápis
+   4 chaveiro      nome para o zíper do estojo
+   5 maçã          chaveiro com a inicial
+
+   Os outros temas trocam as peças 0, 1, 2 e 5. Neles a peça 1 é um
+   desenho grande, sem nome, que encaixa de cima para baixo num
+   trilho na frente do porta-lápis. O nome é a peça 6, uma
+   plaquinha igual em todos eles, colada num rebaixo do desenho.
+   Assim o porta-lápis e o desenho podem ficar em estoque.
+
+   Nada precisa de suporte. As letras chegam prontas em
+   dados.scad, como polígonos. Cada parte sai num andar de Z
+   e a página separa: andar = peça * 3 + cor (0 principal,
+   1 clara, 2 borracha).
+   ========================================================= */
+andar = 300;
+esp = 3.2;          // base das peças deitadas
+alto = 0.8;         // relevo do texto
+furo_d = 5;         // furo da argola
+furo_borda = 3;
+
+/* [Porta-lápis] */
+lado_a_lado = 78;   // entre faces do sextavado
+alt_borracha = 14;
+alt_anel = 12;
+alt_total = 100;
+parede = 2.4;
+fundo = 2.4;
+parede_frente = 6;
+/* [Trilho] */
+placa_l = 24;       // largura atrás
+placa_a = 72;
+placa_e = 3.2;
+folga = 0.25;       // por igual em volta da plaquinha
+/* [Etiqueta] */
+etq_l = 66;
+etq_a = 46;
+/* [Lápis] */
+lapis = 7.6;        // entre faces, com folga para lápis de 7 a 7,3
+lapis_z = 5.6;      // altura do centro do furo
+lapis_alt = 11.2;
+
+/* [Hidden] */
+// valores vazios: a página troca pelos do pedido em dados.scad
+nome_placa = []; nome_etq = []; turma_etq = []; verso_etq = [];
+nome_lapis = []; nome_chav = []; inicial = [];
+lapis_x = [0, 0];   // começo e fim do nome
+chav_x = [0, 0];
+chav_barra = 8;
+tema = 0;           // 0 lápis, 1 gatinho, 2 foguete, 3 flor, 4 dinossauro, 5 estrela, 6 vaga-lume, 7 bailarina
+nome_cola = []; nome_est = []; num_est = []; nome_passa = [];
+include <dados.scad>
+$fn = 96;
+
+module letras(l) for (g = l) if (g[2] > 0) offset(r = g[2], $fn = 24) polygon(g[0], g[1]); else polygon(g[0], g[1]);
+module ret(l, a, r) offset(r = r) square([l - 2 * r, a - 2 * r], center = true);
+module sext(af, r = 8) offset(r = r) circle(d = (af - 2 * r) / cos(30), $fn = 6);
+// peça deitada com quina de baixo chanfrada, para o pé não abrir na mesa
+module deitada(h, c = 0.4) {
+  linear_extrude(c, scale = 1) offset(delta = -c / 2) children();
+  translate([0, 0, c]) linear_extrude(h - c) children();
+}
+// contorno que abraça o nome e fecha os vãos pequenos
+module contorno(l, b) offset(r = 0.2, $fn = 16) offset(r = -1.7) offset(r = b + 1.5) letras(l);
+module poe(p, c) translate([0, 0, (p * 3 + c) * andar]) children();
+
+/* ---------- 0 porta-lápis ---------- */
+z1 = alt_borracha; z2 = z1 + alt_anel;
+rb = 43.6;          // raio da borracha, apoia as quinas do sextavado
+module miolo() {
+  // redondo embaixo, sextavado em cima, com a frente mais grossa por causa do trilho
+  translate([0, 0, fundo]) linear_extrude(z2 - fundo + 0.01) intersection() {
+    offset(r = -parede) sext(lado_a_lado);
+    translate([-100, -lado_a_lado / 2 + parede_frente]) square(200);
+  }
+  translate([0, 0, z2]) linear_extrude(200) intersection() {
+    offset(r = -parede) sext(lado_a_lado);
+    translate([-100, -lado_a_lado / 2 + parede_frente]) square(200);
+  }
+}
+module borracha() rotate_extrude() polygon(concat([[0, 0]],
+  [for (a = [-45:9:0]) [rb - 4 + 4 * cos(a), 2.83 + 4 * sin(a)]], [[rb, z1], [0, z1]]));
+module anel() {
+  // três frisos, como a cinta de metal do lápis
+  translate([0, 0, z1]) rotate_extrude() polygon(concat([[0, 0]],
+    [for (i = [0:60]) let(t = i / 60) [rb + 0.6 - 0.6 * cos(t * 360 * 3), t * alt_anel]], [[0, alt_anel]]));
+}
+module corpo() difference() {
+  union() {
+    translate([0, 0, z2]) linear_extrude(alt_total - z2 - 1) sext(lado_a_lado);
+    translate([0, 0, alt_total - 1]) linear_extrude(1, scale = 0.985) sext(lado_a_lado);
+  }
+  trilho();
+}
+// mesma forma da plaquinha com folga por igual, a frente dela fica 0,1 mm para dentro
+module trilho() translate([0, -lado_a_lado / 2 + 0.1, z2]) linear_extrude(200) offset(delta = folga)
+  polygon([[-placa_l / 2, placa_e], [placa_l / 2, placa_e], [placa_l / 2 - placa_e, 0], [-placa_l / 2 + placa_e, 0]]);
+// face de fora só aparece até z2: ali o anel é o batente da plaquinha
+if (tema == 0) poe(0, 2) difference() { borracha(); miolo(); }
+if (tema == 0) poe(0, 1) difference() { anel(); miolo(); }
+if (tema == 0) poe(0, 0) difference() { corpo(); miolo(); }
+
+/* ---------- 1 plaquinha do trilho: laterais a 45 graus ---------- */
+if (tema == 0) poe(1, 0) intersection() {
+  rotate([90, 0, 90]) translate([0, 0, -placa_a / 2]) linear_extrude(placa_a)
+    polygon([[-placa_l / 2, 0], [placa_l / 2, 0], [placa_l / 2 - placa_e, placa_e], [-placa_l / 2 + placa_e, placa_e]]);
+  linear_extrude(20) ret(placa_a, placa_l, 1);
+}
+if (tema == 0) poe(1, 1) translate([0, 0, placa_e]) linear_extrude(alto) letras(nome_placa);
+
+/* ---------- 2 etiqueta caderno ---------- */
+module caderno2d() {
+  ret(etq_l, etq_a, 6);
+  translate([etq_l / 2 - 9, etq_a / 2 + 2]) circle(d = furo_d + 2 * furo_borda);
+  translate([etq_l / 2 - 14.5, etq_a / 2 - 6]) square([11, 8]);
+}
+module furo_etq() translate([etq_l / 2 - 9, etq_a / 2 + 2]) circle(d = furo_d);
+module espiral() for (i = [0:5]) translate([-etq_l / 2 + 4.6, (i - 2.5) * 6.4]) ret(7, 2.6, 1.29);
+module linha() translate([4, -4.4]) ret(etq_l - 18, 1.2, 0.59);
+module verso() translate([0, 0, 0]) mirror([1, 0]) letras(verso_etq);
+if (tema == 0) poe(2, 0) difference() {
+  deitada(esp) difference() { caderno2d(); furo_etq(); }
+  if (len(verso_etq) > 0) translate([0, 0, -1]) linear_extrude(1.6) verso();
+}
+if (tema == 0) poe(2, 1) {
+  translate([0, 0, esp]) linear_extrude(alto) { espiral(); letras(nome_etq); letras(turma_etq); if (len(turma_etq) > 0) linha(); }
+  if (len(verso_etq) > 0) linear_extrude(0.6) verso();
+}
+
+/* ---------- 3 nome no lápis: furo sextavado de bico para cima ---------- */
+module lapis2d() { contorno(nome_lapis, 1.6); translate([(lapis_x[0] + lapis_x[1]) / 2, 0]) ret(lapis_x[1] - lapis_x[0] + 2, lapis + 3, 2); }
+poe(3, 0) difference() {
+  deitada(lapis_alt) lapis2d();
+  translate([-200, 0, lapis_z]) rotate([90, 0, 90]) linear_extrude(400) rotate(30) circle(d = lapis / cos(30), $fn = 6);
+}
+poe(3, 1) translate([0, 0, lapis_alt]) linear_extrude(alto) letras(nome_lapis);
+
+/* ---------- 4 chaveiro do estojo ---------- */
+module chav2d() {
+  difference() {
+    union() {
+      contorno(nome_chav, 1.8);
+      translate([(chav_x[0] + chav_x[1]) / 2, 0]) ret(chav_x[1] - chav_x[0] + 2, chav_barra, 2);
+      hull() { translate([chav_x[0] - 6, 0]) circle(d = furo_d + 2 * furo_borda); translate([chav_x[0] + 1, 0]) circle(d = chav_barra); }
+    }
+    translate([chav_x[0] - 6, 0]) circle(d = furo_d);
+  }
+}
+poe(4, 0) deitada(esp) chav2d();
+poe(4, 1) translate([0, 0, esp]) linear_extrude(alto) letras(nome_chav);
+
+/* ---------- 5 maçã com a inicial ---------- */
+module maca2d() offset(r = -4) offset(r = 4) offset(r = 1.5) offset(r = -1.5)
+  for (s = [-1, 1]) hull() { translate([s * 7.5, 3]) circle(r = 12.5); translate([s * 4, -8]) circle(r = 9.5); }
+module folha2d() translate([11, 21]) rotate(28) intersection() { translate([0, -5]) circle(r = 9.5); translate([0, 5]) circle(r = 9.5); }
+module cabo2d() translate([0, 20.5]) circle(d = furo_d + 2 * furo_borda);
+if (tema == 0) poe(5, 0) deitada(esp) difference() {
+  union() { maca2d(); cabo2d(); translate([-4, 10]) square([8, 8]); offset(r = -1) offset(r = 1) { folha2d(); translate([5, 12]) square([6, 5]); translate([2, 13]) square([8, 8.5]); } }
+  translate([0, 20.5]) circle(d = furo_d);
+}
+if (tema == 0) poe(5, 1) translate([0, 0, esp]) linear_extrude(alto) { letras(inicial); offset(delta = -1.1) folha2d(); }
+
+/* =========================================================
+   Os outros temas
+   ========================================================= */
+/* [Encaixe do desenho] */
+frente_y = 36;      // distância do centro até a face plana
+desenho_e = 4.8;    // espessura do desenho, sem o relevo
+cola_l = 58; cola_a = 13; cola_e = 1.8;   // plaquinha do nome
+cola_f = 0.8;       // fundura do rebaixo
+tri_e = 2.5;        // o trilho sai isto da face
+tri_l = 10;         // largura na raiz; na ponta tem mais 2 * tri_e
+desenho_z = [0, 47, 42, 47, 47, 47, 47, 47][tema];     // altura do centro do desenho
+desenho_fim = [0, 12, 26, 14, 12, 12, 12, 12][tema];   // até onde o trilho entra, acima do centro
+copo_h = [0, 86, 96, 88, 86, 90, 90, 86][tema];
+cola_y = [0, -25, -13, 0, -25, -22, -25, -25][tema];   // centro do nome no desenho
+
+module furado() difference() { children(0); children(1); }
+module relevo(z) translate([0, 0, z]) linear_extrude(alto) children();
+module perfil_trilho() polygon([[-tri_l / 2, 0], [tri_l / 2, 0], [tri_l / 2 + tri_e, tri_e], [-tri_l / 2 - tri_e, tri_e]]);
+module trilho_macho() translate([0, -frente_y + 0.01, 0]) linear_extrude(desenho_z + desenho_fim - 0.3) mirror([0, 1]) perfil_trilho();
+module barra2d() translate([0, cola_y]) ret(66, 18, 8);
+module cola2d(d = 0) offset(delta = d) ret(cola_l, cola_a, 5);
+module desenho() difference() {
+  deitada(desenho_e) { children(); barra2d(); }
+  translate([0, cola_y, desenho_e - cola_f]) linear_extrude(5) cola2d(folga);
+  // canal: estreito embaixo e largo dentro, com teto de 15 mm em ponte
+  translate([0, desenho_fim, 0]) rotate([90, 0, 0]) linear_extrude(200) { offset(delta = folga) perfil_trilho(); translate([-tri_l / 2 - folga, -1]) square([tri_l + 2 * folga, 1.2]); }
+}
+module etiqueta_dupla() difference() {
+  deitada(esp) children();
+  if (len(verso_etq) > 0) translate([0, 0, -1]) linear_extrude(1.6) verso();
+}
+module texto_etiqueta() {
+  relevo(esp) { letras(nome_etq); letras(turma_etq); }
+  if (len(verso_etq) > 0) linear_extrude(0.6) verso();
+}
+module arg2d(x, y) translate([x, y]) circle(d = furo_d + 2 * furo_borda);
+module furo2d(x, y) translate([x, y]) circle(d = furo_d);
+module redondo2d() intersection() { circle(r = 41); translate([-60, -frente_y]) square(200); }
+// copo inteiro em volta de um contorno; cada cor é uma fatia dele
+module casca(h) difference() { children(0); translate([0, 0, fundo]) linear_extrude(200) offset(r = -parede) children(1); }
+
+// plaquinha do nome, igual em todos os temas. No lápis ela só serve no estojo
+poe(6, 0) deitada(cola_e, 0.3) cola2d();
+poe(6, 1) relevo(cola_e) letras(nome_cola);
+
+/* ---------- carinhas: gatinho, dinossauro, estrela, vaga-lume e bailarina ----------
+   cabeca2d é o contorno, cara2d vai na cor do nome e rosa2d na cor de detalhe */
+module bolha(x, y, r) translate([x, y]) circle(r = r);
+module sorriso(y, r, e) translate([0, y]) difference() { circle(r = r); circle(r = r - e); translate([-20, -r * 0.25]) square(40); }
+module olhos(x, y, r) for (k = [-1, 1]) translate([k * x, y]) scale([1, 1.25]) circle(r = r);
+module estrela2d(R, r, q) offset(r = q) offset(delta = -q) polygon([for (i = [0:9]) let(a = 90 + i * 36, d = i % 2 ? r : R) [d * cos(a), d * sin(a)]]);
+module raio2d() offset(r = 0.4) offset(delta = -0.4) polygon([[1.5, 7], [-4.5, -1], [-0.8, -1], [-2, -7], [4.5, 1.6], [0.8, 1.6]]);
+module espinhos2d(d = 0) offset(delta = -d) for (i = [-2:2]) rotate(-i * 27) translate([0, 17]) offset(r = 1) polygon([[-5, 0], [5, 0], [0, 12 - abs(i)]]);
+module asa2d(k, d = 0) offset(delta = -d) translate([k * 21, 5]) rotate(k * -28) scale([1, 0.62]) circle(r = 13);
+// bailarina: silhueta na ponta, sobre um medalhão
+function bz(p,t)=len(p)==1?p[0]:bz([for(i=[0:len(p)-2]) p[i]*(1-t)+p[i+1]*t],t);
+// traço que afina: curva de Bézier com raio de r0 a r1
+module traco(p,r0,r1,n=18) for(i=[0:n-1]) hull(){translate(bz(p,i/n))circle(r0+(r1-r0)*i/n,$fn=20);translate(bz(p,(i+1)/n))circle(r0+(r1-r0)*(i+1)/n,$fn=20);}
+// A: bailarina na ponta, com a perna em passé e os braços em coroa
+module dan_corpo(){
+  translate([0,14.2]) scale([.88,1.08]) circle(3); bolha(0,18.4,1.9);
+  traco([[0,12],[0,8]],1.05,1.3);
+  hull(){bolha(-2.5,8,1);bolha(2.5,8,1);bolha(-1.2,1.5,1);bolha(1.2,1.5,1);}
+  for(k=[-1,1]) traco([[k*2.8,8],[k*10,9.5],[k*11.5,19],[k*7,24],[k*1.6,25]],1.15,.75);
+  traco([[-1,-2],[-1.8,-9],[-.6,-14],[-.4,-21]],2.1,1.05); traco([[-.4,-21],[-.4,-23],[-.2,-26]],1.05,.65);
+  traco([[1,-2.5],[6,-4.5],[11.5,-9.5]],2.1,1.5); traco([[11.5,-9.5],[7,-11.5],[1.8,-16.2]],1.5,.75);
+}
+module dan_saia(){ offset(r=.5) offset(delta=-.5) { translate([0,-1.2]) scale([1,.2]) circle(15.5); for(i=[-4:4]) translate([i*3.3,-2.2-1.5*(1-abs(i)/5)]) circle(1.9); } }
+module cabeca2d(s) scale(s) {
+  if (tema == 7) translate([0, 1]) scale([1, 1.05]) circle(r = 27.5);
+  if (tema == 1) {
+    offset(r = 6) offset(r = -6) scale([1.12, 1]) circle(r = 21);
+    for (k = [-1, 1]) hull() { translate([k * 18, 21]) circle(r = 2.5); translate([k * 20, 4]) circle(r = 2.5); translate([k * 5, 17]) circle(r = 2.5); }
+  }
+  if (tema == 4) { hull() { bolha(0, 3, 17); scale([1.25, 0.8]) bolha(0, -9, 17); } espinhos2d(); }
+  if (tema == 5) estrela2d(31, 17.5, 4);
+  if (tema == 6) {
+    bolha(0, -1, 18.5);
+    for (k = [-1, 1]) { asa2d(k); hull() { bolha(k * 6, 12, 1.8); bolha(k * 10, 23, 1.8); } bolha(k * 10.5, 24, 4); }
+  }
+}
+module cara2d(s) scale(s) {
+  if (tema == 7) scale(1 / 0.96) difference() { dan_corpo(); dan_saia(); }
+  if (tema == 1) {
+    translate([0, -7]) circle(r = 0.8);
+    olhos(8.5, 3, 2.6);
+    for (k = [-1, 1]) {
+      for (a = [-1, 1]) translate([k * 16.5, -4 + a * 1.8]) rotate(k * a * 8) ret(7, 1.3, 0.6);
+      translate([k * 2.55, -7]) difference() { circle(r = 3.2); circle(r = 1.9); translate([-5, 0]) square([10, 5]); }
+    }
+  }
+  if (tema == 4) { olhos(8.5, 5, 2.7); for (k = [-1, 1]) bolha(k * 3, -3.6, 1); sorriso(-3.5, 9, 1.4); }
+  if (tema == 5) { olhos(6, 2.5, 2.3); sorriso(0, 5.6, 1.4); }
+  if (tema == 6) { olhos(6.8, 2.5, 2.7); sorriso(-0.5, 6, 1.4); for (k = [-1, 1]) bolha(k * 10.5, 24, 2.7); }
+}
+module rosa2d(s) scale(s) {
+  if (tema == 7) dan_saia();
+  if (tema == 1) {
+    translate([0, -3.4]) offset(r = 1) polygon([[-2, 1], [2, 1], [0, -1]]);
+    for (k = [-1, 1]) hull() { translate([k * 16.6, 17]) circle(r = 1.2); translate([k * 17.6, 10.5]) circle(r = 1.2); translate([k * 11, 15.6]) circle(r = 1.2); }
+  }
+  if (tema == 4) difference() { espinhos2d(1.1); offset(r = 1.1) hull() { bolha(0, 3, 17); scale([1.25, 0.8]) bolha(0, -9, 17); } }
+  if (tema == 5) for (k = [-1, 1]) scale([1, 0.75]) bolha(k * 11.5, -1.5, 2.4);
+  if (tema == 6) { for (k = [-1, 1]) difference() { asa2d(k, 1.2); bolha(0, -1, 19.7); } translate([0, 11.5]) scale(0.62) raio2d(); }
+}
+gb = len(turma_etq) > 0 ? 24 : 16;    // altura da faixa do nome na etiqueta
+module pata2d() offset(r = -2) offset(r = 2) {
+  translate([0, -7]) scale([1.2, 1]) circle(r = 13);
+  for (k = [-1, 1]) { translate([k * 14.5, 4.5]) circle(r = 6); translate([k * 8.5, 13]) circle(r = 6); }
+  arg2d(0, 19); translate([-4, 4]) square([8, 12]);
+}
+// pingentes
+module pegada2d() {
+  offset(r = -2) offset(r = 2) {
+    translate([0, -9]) scale([1.2, 1]) circle(r = 11.5);
+    for (a = [-52, 0, 52]) translate([0, -8]) rotate(a) hull() { translate([0, 4]) circle(r = 7); translate([0, 22]) circle(r = 2.6); }
+  }
+  arg2d(0, 21);
+}
+module lua2d() { circle(r = 17); arg2d(0, 20); translate([-4, 12]) square([8, 7]); }
+module lampada2d() { translate([0, -2]) circle(r = 15); hull() { translate([0, 8]) square([15, 10], center = true); translate([0, 15]) square([13, 6], center = true); } arg2d(0, 22); translate([-4, 14]) square([8, 7]); }
+module laco2d() {
+  for (k = [-1, 1]) { hull() { bolha(k * 5, 0, 4); bolha(k * 17, 7, 4); bolha(k * 17, -6, 4); } hull() { bolha(k * 3, -4, 3); bolha(k * 10, -18, 3); } }
+  bolha(0, 0, 10); arg2d(0, 16); translate([-4, 6]) square([8, 8]);
+}
+module pingente2d() { if (tema == 7) laco2d(); if (tema == 1) pata2d(); if (tema == 4) pegada2d(); if (tema == 5) lua2d(); if (tema == 6) lampada2d(); }
+pingente_y = [0, 19, 0, 0, 21, 20, 22, 16][tema];
+module corpo_carinha() casca() {
+  union() {
+    linear_extrude(copo_h) redondo2d();
+    trilho_macho();
+    if (tema == 1) for (k = [-1, 1]) intersection() {   // patinhas na frente
+      translate([k * 21, -frente_y, 0]) scale([10, 11, 10]) sphere(r = 1);
+      translate([-100, -100, 0]) cube(200);
+    }
+    // espinhos nas costas, com 45 graus embaixo para não precisar de suporte
+    if (tema == 4) for (z = [2:16.5:70]) translate([2.5, 40, z]) rotate([90, 0, -90]) linear_extrude(5) polygon([[2, -2], [0, 0], [-9, 9], [0, 17], [2, 17]]);
+  }
+  redondo2d();
+}
+// carinha acima da faixa do nome
+cara_s = [0, 1.35, 0, 0, 1.3, 1.45, 1.3, 0.95][tema];
+cara_y = [0, 1.5, 0, 0, 3, 3, 1, 11][tema];
+arg_y = [0, 29, 0, 0, 40, 38, 28, 38.5][tema];
+etq_s = tema == 7 ? 0.88 : 1.25;       // tamanho da carinha na etiqueta
+module peana() if (tema == 7) translate([0, -16]) square([30, 10], center = true);   // liga o medalhão à faixa
+module carinha() translate([0, cara_y]) children();
+if (tema == 1 || tema > 3) {
+  if (tema == 5 || tema == 6) {
+    poe(0, 2) fatia(-1, 12) corpo_carinha();
+    poe(0, 0) fatia(12, copo_h + 1) corpo_carinha();
+  } else poe(0, 0) corpo_carinha();
+  poe(1, 0) desenho() { carinha() cabeca2d(cara_s); peana(); }
+  poe(1, 1) relevo(desenho_e) carinha() cara2d(cara_s * 0.96);
+  poe(1, 2) relevo(desenho_e) difference() { carinha() rosa2d(cara_s); offset(r = 0.6) barra2d(); }
+  poe(2, 0) etiqueta_dupla() difference() {
+    union() { peana(); carinha() cabeca2d(etq_s); translate([0, -16 - gb / 2]) ret(60, gb, 7); arg2d(0, arg_y); translate([-4, arg_y - 12]) square([8, 10]); }
+    furo2d(0, arg_y);
+  }
+  poe(2, 1) { texto_etiqueta(); relevo(esp) carinha() cara2d(etq_s * 0.96); }
+  poe(2, 2) relevo(esp) difference() { carinha() rosa2d(etq_s); translate([0, -16 - gb / 2]) ret(61.2, gb + 1.2, 7); translate([0, arg_y]) circle(d = 12); }
+  poe(5, 0) deitada(esp) difference() { pingente2d(); furo2d(0, pingente_y); }
+  poe(5, 1) relevo(esp) letras(inicial);
+  if (tema == 6) poe(5, 1) relevo(esp) for (y = [10.2, 13]) translate([0, y]) ret(11, 1.3, 0.6);
+  if (tema == 1) poe(5, 2) relevo(esp) for (k = [-1, 1]) { translate([k * 14.5, 4.5]) circle(r = 3.2); translate([k * 8.5, 13]) circle(r = 2.6); }
+  if (tema == 5) poe(5, 2) relevo(esp) difference() { circle(r = 15.6); translate([4.5, 1]) circle(r = 14.4); }
+}
+
+/* ---------- foguete ---------- */
+module foguete2d() {
+  hull() { translate([0, -16]) square([24, 4], center = true); translate([0, 6]) scale([1, 1.2]) circle(r = 14); translate([0, 26]) circle(r = 2); }
+  for (k = [-1, 1]) hull() { translate([k * 11, -4]) circle(r = 2); translate([k * 20, -18]) circle(r = 2); translate([k * 11, -16]) circle(r = 2); }
+}
+module fogo2d(d = 0) offset(delta = -d) for (i = [-1, 0, 1]) hull() { translate([i * 6, -17]) circle(r = 3.4); translate([i * 6.6, -25 + abs(i) * 3]) circle(r = 1.2); }
+module asas() for (a = [15, 90, 165]) rotate(a) translate([38, 0, 0]) rotate([90, 0, 0]) translate([0, 0, -2.5]) linear_extrude(5) polygon([[0, 0], [18, 0], [18, 10], [0, 46]]);
+module corpo_foguete() casca() {
+  union() {
+    hull() { linear_extrude(0.1) offset(r = -6) redondo2d(); translate([0, 0, 14]) linear_extrude(0.1) redondo2d(); }
+    translate([0, 0, 14]) linear_extrude(copo_h - 14) redondo2d();
+    asas(); trilho_macho();
+  }
+  // o miolo acompanha o pé, que é mais estreito
+  offset(r = -3.6) redondo2d();
+}
+module fatia(a, b) intersection() { children(); translate([-100, -100, a]) cube([200, 200, b - a]); }
+if (tema == 2) {
+  poe(0, 2) fatia(-1, 14) corpo_foguete();
+  poe(0, 0) fatia(14, copo_h - 6) corpo_foguete();
+  poe(0, 1) fatia(copo_h - 6, copo_h + 1) corpo_foguete();
+  poe(1, 0) desenho() scale(1.7) foguete2d();
+  poe(1, 1) relevo(desenho_e) translate([0, 15]) { difference() { circle(r = 13); circle(r = 10.8); } estrela2d(8.5, 4, 0.8); }
+  poe(1, 2) relevo(desenho_e) { intersection() { scale(1.7) offset(delta = -1.2) foguete2d(); translate([-20, 33]) square([40, 20]); }
+    for (k = [-1, 1]) translate([k * 27, -26.5]) circle(r = 2.6); }
+  poe(2, 0) etiqueta_dupla() difference() {
+    union() { rotate(-90) scale([1.6, 1.45]) { foguete2d(); fogo2d(); } arg2d(-20, 25); hull() { arg2d(-20, 25); translate([-18, 12]) circle(r = 7); } }
+    furo2d(-20, 25);
+  }
+  poe(2, 1) texto_etiqueta();
+  poe(2, 2) relevo(esp) { difference() { rotate(-90) scale([1.6, 1.45]) fogo2d(0.8); translate([-25.5, -50]) square(100); } intersection() { rotate(-90) scale([1.6, 1.45]) offset(delta = -1) foguete2d(); translate([30, -20]) square([20, 40]); } }
+  poe(5, 0) deitada(esp) difference() {
+    union() { offset(r = 2) offset(r = -2) for (i = [0:4]) rotate(i * 72 + 90) hull() { circle(r = 10); translate([19, 0]) circle(r = 2.5); } arg2d(0, 23); }
+    furo2d(0, 23);
+  }
+  poe(5, 1) relevo(esp) letras(inicial);
+}
+
+/* ---------- flor ---------- */
+module petalas(R, n, r) { circle(r = R); for (i = [0:n - 1]) rotate(i * 360 / n + 90) translate([R, 0]) circle(r = r); }
+module flor2d() offset(r = -1.5) offset(r = 1.5) {
+  intersection() { rotate(18) petalas(34, 10, 10.2); translate([-60, -frente_y]) square(200); }
+  translate([-19, -frente_y]) square([38, 14]);
+}
+module corpo_flor() casca() { union() { linear_extrude(copo_h) flor2d(); trilho_macho(); } flor2d(); }
+if (tema == 3) {
+  poe(0, 2) fatia(-1, 12) corpo_flor();
+  poe(0, 0) fatia(12, copo_h + 1) corpo_flor();
+  poe(1, 0) desenho() petalas(26, 9, 9.5);
+  poe(1, 1) relevo(desenho_e) difference() { circle(r = 28); circle(r = 26.4); offset(r = 0.6) barra2d(); }
+  poe(1, 2) relevo(desenho_e) for (k = [-1, 1]) translate([0, k * 16]) petalas(2.6, 6, 1.9);
+  poe(2, 0) etiqueta_dupla() difference() { union() { petalas(23, 9, 9); arg2d(0, 34); } furo2d(0, 34); }
+  poe(2, 1) { texto_etiqueta(); relevo(esp) difference() { circle(r = 26); circle(r = 24.5); } }
+  poe(2, 2) relevo(esp) { translate([0, 15.5]) petalas(2.4, 6, 1.8); if (len(turma_etq) == 0) translate([0, -15.5]) petalas(2.4, 6, 1.8); }
+  poe(5, 0) deitada(esp) difference() { union() { petalas(12, 6, 7.5); arg2d(0, 21); } furo2d(0, 21); }
+  poe(5, 1) relevo(esp) letras(inicial);
+}
+
+/* ---------- estojo: 7 caixa e 8 tampa de deslizar ----------
+   A tampa entra pela ponta esquerda, presa por laterais a 45 graus em três lados. O nome é a plaquinha 6, colada. */
+ej_l = 196; ej_a = 62; ej_h = 26;   // vão livre: comprimento, largura, altura
+ej_p = 3; ej_f = 2.2;               // parede e fundo
+ej_t = 3.2; ej_ap = 1.2; ej_fg = 0.3; // tampa, apoio e folga
+ej_X = ej_l / 2 + ej_p; ej_Y = ej_a / 2 + ej_p; ej_z = ej_f + ej_h;
+ej_trava = -ej_X + 32;
+module ej_fora2d() ret(2 * ej_X, 2 * ej_Y, 4);
+// d = folga por igual; sobra = quanto passa da ponta aberta
+module ej_tampa(d = 0, sobra = 0) {
+  b = ej_a / 2 + ej_ap; e = ej_l / 2 + ej_ap; k = d * tan(22.5) + d;
+  hull() {
+    translate([-ej_X - sobra, -b - k, 0]) cube([e + k + ej_X + sobra, 2 * (b + k), 0.01]);
+    translate([-ej_X - sobra, -b - k + ej_t, ej_t - 0.01]) cube([e + k - ej_t + ej_X + sobra, 2 * (b + k - ej_t), 0.01]);
+  }
+}
+// calombo no meio da lateral inclinada: segura a tampa fechada
+module ej_calombo(r, sai, g = 1.8) for (k = [-1, 1]) translate([ej_trava, k * (ej_a / 2 + ej_ap - ej_t / 2), ej_t / 2]) rotate([-k * 45, 0, 0]) translate([0, 0, sai - r]) intersection() { sphere(r = r, $fn = 48); translate([-9, -g / 2, -9]) cube([18, g, 18]); }
+module ej_corpo() difference() {
+  deitada(ej_z + ej_t, 0.6) ej_fora2d();
+  translate([0, 0, ej_f]) linear_extrude(ej_h + 0.02) ret(ej_l, ej_a, 3);
+  translate([0, 0, ej_z]) { ej_tampa(ej_fg, 5); translate([0, 0, ej_t - 0.02]) linear_extrude(1) translate([-ej_X - 5, -(ej_a / 2 + ej_ap - ej_t + ej_fg)]) square([ej_X + 5 + ej_l / 2 + ej_ap - ej_t + ej_fg, 2 * (ej_a / 2 + ej_ap - ej_t + ej_fg)]); }
+  translate([0, 0, ej_z]) ej_calombo(4.4, 1.05, 2.4);
+}
+ej_bx = -42; ej_nx = 34; ej_rel = 1.2;
+ej_s = [0, 1.15, 1.2, 1, 1.12, 1.2, 1.1, 0.97][tema]; ej_by = [0, -2, 0, 0, -5, -2, -4, -1][tema];
+carinhas = tema == 1 || tema > 3;
+module ej_desenho() translate([ej_bx, ej_by]) children();
+module ej_lapis2d(d = 0) offset(delta = -d) offset(r = 1) offset(delta = -1) polygon([[-34, -9], [18, -9], [34, 0], [18, 9], [-34, 9]]);
+module ej_base2d() { if (carinhas) cabeca2d(ej_s); if (tema == 0) ej_lapis2d(); if (tema == 2) rotate(-90) scale(ej_s) { foguete2d(); fogo2d(); } if (tema == 3) petalas(18, 9, 6.8); }
+module ej_nome2d() {
+  if (carinhas) cara2d(ej_s * 0.96);
+  if (tema == 0) { intersection() { ej_lapis2d(1.2); translate([15, -20]) square(40); } translate([-24, 0]) square([4, 15.6], center = true); }
+  if (tema == 2) difference() { circle(r = 8); circle(r = 5.6); }
+  if (tema == 3) difference() { circle(r = 18.5); circle(r = 16.7); }
+}
+module ej_det2d() {
+  if (carinhas) rosa2d(ej_s);
+  if (tema == 0) intersection() { ej_lapis2d(1.2); translate([-40, -20]) square([13, 40]); }
+  if (tema == 2) rotate(-90) scale(ej_s) { difference() { fogo2d(1); translate([-30, -18.5]) square([60, 40]); } intersection() { offset(delta = -1.1) foguete2d(); translate([-20, 17]) square([40, 20]); } }
+  if (tema == 3) petalas(5, 6, 3.6);
+}
+poe(7, 2) ej_corpo();
+poe(8, 0) {
+  difference() {
+    union() { intersection() { ej_tampa(); linear_extrude(9) ej_fora2d(); } intersection() { ej_calombo(4, 0.7); translate([-ej_X, -50, 0]) cube([2 * ej_X, 100, ej_t]); } }
+    translate([ej_nx, 0, ej_t - cola_f]) linear_extrude(5) cola2d(folga);
+  }
+  translate([0, 0, ej_t - 0.01]) linear_extrude(ej_rel + 0.01) ej_desenho() ej_base2d();
+  for (i = [0:2]) translate([-ej_X + 6 + i * 4, 0, ej_t - 0.01]) linear_extrude(1.01) ret(1.8, 26, 0.89);
+}
+poe(8, 1) relevo(ej_t + ej_rel) ej_desenho() ej_nome2d();
+poe(8, 2) relevo(ej_t + ej_rel) ej_desenho() ej_det2d();
+
+/* ---------- 9 porta-lápis facetado, igual em todos os temas ----------
+   Três contornos irregulares ligados por facetas. A frente é plana e recebe a plaquinha 6, colada. */
+ft_z = [0,46,100];
+ft_p = [[[-31,-frente_y],[31,-frente_y],[38,-6],[25,29],[-3,38],[-29,27],[-39,-4]],
+   [[-35,-frente_y],[35,-frente_y],[46,4],[21,39],[-19,41],[-46,6]],
+   [[-30,-frente_y],[30,-frente_y],[42,-12],[35,27],[3,43],[-33,31],[-43,-9]]];
+ft_e = 2.9; ft_n = 38;   // parede e altura do centro do nome
+module ft_anel(i, d, dz = 0) translate([0, 0, ft_z[i] + dz]) linear_extrude(0.01) offset(delta = -d) polygon(ft_p[i]);
+module ft_casco(d = 0) for (i = [0:1]) hull() { ft_anel(i, d); ft_anel(i + 1, d, i == 1 ? -0.01 : 0); }
+poe(9, 0) difference() {
+  ft_casco();
+  intersection() { union() { ft_casco(ft_e); translate([0, 0, 99.98]) linear_extrude(1) offset(delta = -ft_e) polygon(ft_p[2]); } translate([-99, -99, fundo]) cube(200); }
+  translate([0, cola_f - frente_y, ft_n]) rotate([90, 0, 0]) linear_extrude(5) cola2d(folga);
+}
+
+/* ---------- 10 estêncil de caderno em forma de lápis, igual em todos os temas ----------
+   Régua de 15 cm, ícones e formas. Nome e régua são gravados até a metade. Origem na base da borracha. */
+st_l = 70; st_e = 1.2; st_g = 1.6;   // largura, espessura e vão das linhas
+module st_fora() offset(r=3) offset(delta=-3) polygon([[-st_l/2,0],[st_l/2,0],[st_l/2,174],[7,212],[-7,212],[-st_l/2,174]]);
+module st_t(x,y) translate([x,y]) children();
+module st_mac(r=.5) offset(r=r) offset(delta=-r) children();
+module st_estrela(R=6,q=2.7) st_mac() polygon([for(i=[0:9]) let(a=90+i*36,d=i%2?q:R)[d*cos(a),d*sin(a)]]);
+module st_coracao() { rotate(45) square(6.4,center=true); for(k=[-1,1]) st_t(k*2.26,2.26) circle(3.2); }
+module st_lua() difference(){circle(5.6);st_t(3,1.4)circle(4.7);}
+module st_nuvem() { st_t(-3.6,-1)circle(2.6); st_t(.2,1)circle(3.7); st_t(4,-.8)circle(2.6); st_t(-3.6,-3.6)square([7.6,3]); }
+module st_sol() { circle(2.9); for(i=[0:7]) rotate(i*45) st_t(5.3,0) ret(2.4,1.5,.7); }
+module st_raio() st_mac(.4) polygon([[1.5,6.5],[-4.2,-.8],[-.6,-.8],[-1.8,-6.5],[4.2,1.4],[.7,1.4]]);
+module st_pata() { st_t(0,-2)scale([1.2,1])circle(3); for(k=[-1,1]){st_t(k*4.6,1)circle(1.5);st_t(k*1.9,3.9)circle(1.6);} }
+module st_flor() for(i=[0:4]) rotate(i*72+90) st_t(4,0) circle(1.9);
+module st_peixe() { scale([1.35,1]) circle(3.4); st_mac(.4) polygon([[3,0],[7,3.6],[7,-3.6]]); }
+module st_casa() st_mac(.4) polygon([[-4.4,-5],[4.4,-5],[4.4,.6],[6,.6],[0,6],[-6,.6],[-4.4,.6]]);
+module st_balao() { ret(13,8,2.5); st_mac(.3) polygon([[-3.5,-3],[1,-3],[-3.5,-7]]); }
+module st_folha() intersection(){st_t(-3.4,0)circle(6.2);st_t(3.4,0)circle(6.2);}
+module st_linhas(n,l,p) for(i=[0:n-1]) st_t(0,i*p) ret(l,st_g,st_g/2-.01);
+module st_onda(l,am,c) { P=[for(i=[0:60]) [-l/2+l*i/60, am*sin(i/60*360*c)]]; for(i=[0:59]) hull(){translate(P[i])circle(st_g/2,$fn=16);translate(P[i+1])circle(st_g/2,$fn=16);} }
+module st_furos() {
+  // ponta: estrela grande; furo serve de alça para fita
+  st_t(0,190) st_estrela(9,4.1);
+  st_t(0,205) circle(2);
+  // ícones, 4 por linha
+  x = [-26, -12, 2, 16];
+  st_t(x[0]+0,165) st_estrela(); st_t(x[1],165) st_coracao(); st_t(x[2],165) st_lua(); st_t(x[3]-1,165) st_nuvem();
+  st_t(x[0],149) st_sol(); st_t(x[1],149) st_raio(); st_t(x[2],149) st_pata(); st_t(x[3]-1,149) st_flor();
+  st_t(x[0]+1,133) st_peixe(); st_t(x[1]+1,133) st_casa(); st_t(x[2]+1,133) st_folha(); st_t(x[3]-1,134.5) st_balao();
+  // caderno: marcadores e linhas
+  for(i=[0:3]) { st_t(-25,121-i*7) ret(4.2,4.2,.5); st_t(2,121-i*7) ret(36,st_g,st_g/2-.01); }
+  // ondinha, traço e pontos
+  st_t(-3,91) st_onda(46,2,5);
+  for(i=[0:6]) st_t(-24+i*6.7,83.5) ret(4.3,st_g,st_g/2-.01);
+  for(i=[0:8]) st_t(-25+i*5.4,77.5) circle(1.1);
+  // formas
+  st_t(-20,64) circle(6.5); st_t(-5,64) ret(12,12,.6); st_t(10,63) st_mac() polygon([[-7,-5.5],[7,-5.5],[0,6.8]]); st_t(21.5,61.5) circle(4.8,$fn=6);
+  // faixas de título
+  st_t(-13,48) st_mac(.4) polygon([[-15,-5],[15,-5],[11,0],[15,5],[-15,5],[-11,0]]);
+  st_t(15,48) ret(18,10,5-.01);
+}
+module st_regua() for(i=[0:30]) st_t(st_l/2-(i%2?2.6:4.4),20+i*5) square([5,.8],center=false);
+poe(10, 0) translate([0, -106, 0]) difference() {
+  linear_extrude(st_e) difference() { st_fora($fn = 48); st_furos($fn = 48); }
+  translate([0, 0, st_e / 2]) linear_extrude(2) { letras(nome_est); letras(num_est); st_regua(); for (y = [25.5, 30.5]) translate([-st_l / 2, y]) square([st_l - 8, 1.2]); }
+}
+
+/* ---------- 11 a 14 clipes marcadores de página, iguais em todos os temas ----------
+   Uma cor só. A lingueta do meio fica solta embaixo: o papel passa entre ela e o aro. */
+cl_e = 1.8; cl_l = 19; cl_a = 44; cl_t = 2.4; cl_g = 1;   // espessura, largura, altura, traço e vão
+module cl_pil(d) translate([-cl_l / 2 + d, -cl_a + d]) offset(r = cl_l / 2 - d - 0.01) offset(delta = -(cl_l / 2 - d - 0.01)) square([cl_l - 2 * d, cl_a - 2 * d + 14]);
+module cl_aro() difference() {
+  offset(r = 3.4) offset(delta = -3.4) intersection() { cl_pil(0); translate([-50, -99]) square([100, 101.5]); }
+  difference() { intersection() { cl_pil(cl_t); translate([-50, -99]) square([100, 97.5]); }
+    difference() { cl_pil(cl_t + cl_g); cl_pil(2 * cl_t + cl_g); } }
+}
+module cl_petalas(n, R, a, b) for (i = [0:n - 1]) rotate(90 + i * 360 / n) translate([R, 0]) scale([a, b]) circle(1);
+module cl_flor() translate([0, 15.5]) difference() {
+  union() { translate([0, -15.5]) offset(r = -2.5) offset(r = 2.5) { translate([-2.4, 0]) square([4.8, 7]); translate([-8, -2]) square([16, 3.4]); } offset(r = -0.8) offset(r = 0.8) cl_petalas(6, 8, 6, 4.7); circle(6); }
+  difference() { cl_petalas(6, 8.6, 3.2, 2.1); circle(4); }
+}
+module cl_petala(r = 0) offset(r = r) intersection() { translate([-6.5, 0]) circle(11); translate([6.5, 0]) circle(11); }
+module cl_tulipa() translate([0, 1]) difference() {
+  union() { translate([0, 11]) cl_petala(); for (k = [-1, 1]) translate([k * 6.2, 10]) rotate(-k * 24) cl_petala(); translate([0, 4]) circle(6.5); translate([-5, -3]) square([10, 5]); }
+  translate([0, 12]) offset(r = 0.4) offset(delta = -2.9) cl_petala();
+  for (k = [-1, 1]) difference() { translate([k * 6.6, 10.8]) rotate(-k * 24) offset(r = 0.4) offset(delta = -2.9) cl_petala(); translate([0, 11]) cl_petala(0.1); }
+}
+module cl_asa() { hull() { translate([4, 13]) circle(2.6); translate([11.5, 18.5]) circle(4.2); translate([13.4, 13]) circle(2.6); } hull() { translate([3, 8]) circle(3); translate([9.4, 5.2]) circle(4); } }
+module cl_as1() hull() { translate([3.2, 12.5]) circle(1.6); translate([8.6, 20.6]) circle(3.6); translate([13, 17.6]) circle(3.4); translate([12, 12.6]) circle(2); }
+module cl_as2() hull() { translate([3, 9.6]) circle(1.6); translate([9.6, 6.6]) circle(3.7); }
+module cl_borboleta() difference() {
+  union() {
+    for (k = [0, 1]) mirror([k, 0]) { offset(r = -0.5) offset(r = 0.5) { cl_as1(); cl_as2(); } hull() { translate([0.8, 19]) circle(0.9); translate([3, 24.4]) circle(0.9); } translate([3, 24.6]) circle(1.4); }
+    hull() { translate([0, 18.5]) circle(1.9); translate([0, 10]) circle(2.6); translate([0, 0]) circle(1.9); }
+    offset(r = -2.5) offset(r = 2.5) { translate([-1.9, 0]) square([3.8, 5]); translate([-8, -2]) square([16, 3.4]); }
+  }
+  for (k = [0, 1]) mirror([k, 0]) { offset(r = 0.6) offset(delta = -2.8) cl_as1(); translate([9.2, 6.8]) circle(1.9); }
+}
+module cl_gato() difference() {
+  union() {
+    translate([0, 17]) scale([1.18, 1]) circle(7.6);                                  // cabeça
+    for (k = [-1, 1]) hull() { translate([k * 6.6, 25.6]) circle(0.9); translate([k * 8, 18]) circle(0.9); translate([k * 1.8, 23.2]) circle(0.9); }
+    hull() { translate([0, 11]) circle(4.6); translate([0, 1]) scale([1.6, 1]) circle(4.8); }   // corpo
+    for (i = [0:23]) hull() for (j = [0, 1]) let(a = -80 + (i + j) * 9.5, r = 5.6 - (i + j) * 0.09) translate([11 + r * cos(a), 4.2 + r * 1.25 * sin(a)]) circle(1.5, $fn = 24);
+    hull() { translate([-7, -2]) square([14, 2]); translate([11.5, -0.7]) circle(1.5); }
+  }
+  for (k = [-1, 1]) translate([k * 3.4, 17.8]) scale([1, 1.25]) circle(1.05);
+  translate([0, 15]) offset(r = 0.35) polygon([[-0.9, 0.5], [0.9, 0.5], [0, -0.5]]);
+}
+module clipe() deitada(cl_e, 0.3) { cl_aro(); children(); }
+poe(11, 0) clipe() cl_flor();
+poe(12, 0) clipe() cl_tulipa();
+poe(13, 0) clipe() cl_borboleta();
+poe(14, 0) clipe() cl_gato();
+
+/* ---------- 15 plaquinha de passar: nome e dois rasgos para elástico ou alça de até 2 cm ---------- */
+pa_l = 98; pa_a = 30; pa_e = 2.8;
+module pa_icone() {
+  if (tema == 0) rotate(60) scale(0.23) ej_lapis2d();
+  if (carinhas && tema != 7 && tema != 6) scale(tema == 4 ? 0.29 : 0.28) cabeca2d(1);
+  if (tema == 6) scale(1.15) raio2d();
+  if (tema == 7) scale(0.36) translate([0, 4]) laco2d_so();
+  if (tema == 2) scale(0.33) { foguete2d(); }
+  if (tema == 3) difference() { petalas(4.6, 6, 2.9); circle(1.7); }
+}
+module laco2d_so() { for (k = [-1, 1]) { hull() { bolha(k * 5, 0, 4); bolha(k * 17, 7, 4); bolha(k * 17, -6, 4); } hull() { bolha(k * 3, -4, 3); bolha(k * 10, -18, 3); } } bolha(0, 0, 5); }
+poe(15, 0) deitada(pa_e) difference() { ret(pa_l, pa_a, 6); for (k = [-1, 1]) translate([k * (pa_l / 2 - 6), 0]) ret(4, 21, 1.99); }
+poe(15, 1) relevo(pa_e) { letras(nome_passa); translate([-30, 0]) pa_icone(); for (k = [-1, 1]) translate([0, k * 11]) ret(66, 1.3, 0.64); }
+
+/* ---------- 16 a 19 estojos arredondados: coelhinho e nuvem, iguais em todos os temas ----------
+   $m = 0 coelhinho, 1 nuvem. A tampa desliza e é impressa com o desenho para baixo, embutido
+   nas 3 primeiras camadas. O nome é a plaquinha 6, colada. */
+fo_H = 31.4; fo_f = 2.2; fo_tr = 3.2; fo_pl = 2.4; fo_fg = 0.3; fo_inl = 0.6;
+function fo_hb() = $m == 0 ? 31 : 25; function fo_ci() = $m == 0 ? 23 : 20; function fo_cl() = $m == 0 ? 198 : 207;
+function fo_yp() = $m == 0 ? 50 : 36.5; function fo_xp() = $m == 0 ? 0 : 2.5;
+module fo_fora() if($m==0) ret(68,204,26); else offset(r=-3)offset(r=3) for(i=[-2:2]) translate([i%2==0?0:(i>0?2.5:-2.5),i*36.5]) circle(abs(i)==2?33.5:34.5);
+module fo_dentro() ret(2*fo_hb(),fo_cl(),fo_ci());
+module fo_quina(h,c=.6){fo_hull_ch(c) children(); translate([0,0,c]) linear_extrude(h-c) children();}
+module fo_hull_ch(c) for(i=[0:2]) translate([0,0,i*c/3]) linear_extrude(c/3+.001) offset(delta=-c+(i+1)*c/3) children();
+module fo_lingua(d,y=300) hull(){ linear_extrude(.01) fo_T(d,y); translate([0,0,fo_tr-.01]) linear_extrude(.01) offset(delta=-fo_tr) fo_T(d,y);} 
+module fo_T(d,y) hull(){ offset(delta=-d) fo_dentro(); translate([0,y]) offset(delta=-d) fo_dentro(); }
+module fo_calombo(r,sai,g) for(k=[-1,1]) translate([k*(fo_hb()-fo_tr/2),40,fo_H-fo_tr/2]) rotate([0,k*45,0]) translate([0,0,0]) rotate([0,k*0,0]) translate([0,0,sai-r]) intersection(){sphere(r=r,$fn=48);cube([18,g,18],center=true);}
+module fo_caixa() difference(){ fo_quina(fo_H) fo_fora(); translate([0,0,fo_f]) linear_extrude(fo_H-fo_f-fo_tr+.01) fo_dentro(); translate([0,0,fo_H-fo_tr]) fo_lingua(0); fo_calombo(4.4,1.05,2.6); }
+module fo_b(x,y,r) translate([x,y]) circle(r);
+module fo_arco(x,y,r,e,a=0) translate([x,y]) rotate(a) { intersection(){difference(){circle(r);circle(r-e);} translate([-20,-40-r*.1]) square([40,40]);} for(k=[-1,1]) translate([k*sqrt(pow(r-e/2,2)-pow(r*.1,2)),-r*.1]) circle(e/2,$fn=24);} 
+module fo_estrela(x,y,R) translate([x,y]) offset(r=.7) offset(delta=-.7) polygon([for(i=[0:9]) let(a=90+i*36,d=i%2?R*.52:R)[d*cos(a),d*sin(a)]]);
+module fo_coracao(x,y,s) translate([x,y]) scale(s) {rotate(45) square(6.4,center=true);for(k=[-1,1]) translate([k*2.26,2.26]) circle(3.2);}
+module fo_orelha(d=0) offset(delta=-d) hull(){fo_b(0,0,5);fo_b(0,17,6.4);fo_b(0,27,4);}
+// coelhinho com uma orelha dobrada
+module fo_co_cabeca(){ translate([0,-6]) scale([1.18,1]) circle(18); translate([-9.5,8]) rotate(9) fo_orelha(); translate([9.5,8]) rotate(-10) hull(){fo_b(0,0,5);fo_b(0,14,6.2);} translate([13.4,24]) rotate(-118) hull(){fo_b(0,-1,5.6);fo_b(0,11,6);fo_b(0,16,4);} }
+module fo_co_escuro(){ for(k=[-1,1]) fo_arco(k*8.6,-4.6,3.4,1.3,180); translate([0,-9.2]) offset(r=.7) polygon([[-1.7,.8],[1.7,.8],[0,-.9]]); for(k=[-1,1]) fo_arco(k*2.1,-11.6,2.6,1.1);
+  translate([-9.5,8]) rotate(9) translate([0,4]) scale([.52,.74]) fo_orelha(); translate([13.4,24]) rotate(-118) translate([0,3]) scale([.5,.62]) hull(){fo_b(0,-1,5.6);fo_b(0,11,6);fo_b(0,16,4);} }
+module fo_claro(){ if($m==0){ difference(){translate([0,-26]) fo_co_cabeca(); fo_escuro();} for(p=[[-18,84,1],[20,72,.75],[-21,22,.8],[22,-66,.8],[-20,-72,.7]]) fo_coracao(p[0],p[1],p[2]); }
+  else { for(p=[[-14,88,6],[13,96,3.6],[17,78,4.4],[-16,-60,4],[16,-66,6],[-10,-84,4.6],[6,-93,3.2]]) fo_estrela(p[0],p[1],p[2]); for(k=[-1,1]) translate([k*20,-24]) scale([1.25,1]) circle(3.6);} }
+module fo_escuro(){ if($m==0) translate([0,-26]) fo_co_escuro(); else { for(k=[-1,1]) { fo_arco(k*13,-12,6.4,1.7); for(a=[-1,0,1]) translate([k*13,-12]) rotate(-90+a*38) hull(){translate([5.8,0])circle(.75,$fn=20);translate([9,0])circle(.7,$fn=20);} } fo_arco(0,-20,3.6,1.5);} }
+module fo_placa() difference(){ union(){ translate([0,0,fo_H]) linear_extrude(fo_pl-.4) fo_fora(); translate([0,0,fo_H+fo_pl-.4]) linear_extrude(.4) offset(delta=-.3) fo_fora();
+   intersection(){ translate([0,0,fo_H-fo_tr+.1]) fo_lingua(fo_fg); translate([0,0,fo_H-fo_tr+.1]) linear_extrude(fo_tr) offset(delta=-.15) fo_fora(); }
+   intersection(){ fo_calombo(4,.7,1.8); translate([0,0,fo_H-fo_tr+.1]) linear_extrude(fo_tr) square(400,center=true);} }
+   translate([fo_xp(),fo_yp(),fo_H+fo_pl-.8]) linear_extrude(3) offset(delta=.25) ret(58,13,5); }
+module fo_vira() translate([0, 0, fo_H + fo_pl]) rotate([0, 180, 0]) children();
+for (k = [0, 1]) let($m = k) {
+  poe(16 + 2 * k, 0) fo_caixa($fn = 72);
+  poe(17 + 2 * k, 0) fo_vira($fn = 72) difference() { fo_placa(); translate([0, 0, fo_H + fo_pl - fo_inl]) linear_extrude(3) { fo_claro(); fo_escuro(); } }
+  poe(17 + 2 * k, 1) fo_vira($fn = 72) translate([0, 0, fo_H + fo_pl - fo_inl]) linear_extrude(fo_inl) fo_claro();
+  poe(17 + 2 * k, 2) fo_vira($fn = 72) translate([0, 0, fo_H + fo_pl - fo_inl]) linear_extrude(fo_inl) fo_escuro();
+}

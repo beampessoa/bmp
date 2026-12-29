@@ -19,9 +19,10 @@ header{display:flex;align-items:center;gap:20px;max-width:1240px;margin:auto;pad
 header img{width:112px;height:auto;flex:none;border-radius:50%;background:#fff}
 h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0;text-wrap:balance}
 header p{margin:8px 0 0;color:var(--sub);max-width:52ch}
-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 main a{display:grid;grid-template-rows:1fr auto;color:var(--tinta);background:var(--fundo);text-decoration:none;padding:28px 28px 32px;--tinta:#2a1735}
 .canecas{--fundo:#f3b9ca}.vasos{--fundo:#d9c3e6}.kit{--fundo:#74389a}
+.escolar{--fundo:#f6cf4a}
 main a.kit{--tinta:#fff}
 main img{width:100%;height:min(46vh,400px);object-fit:contain;transition:transform .25s}
 main a:hover img{transform:scale(1.04)}
@@ -31,6 +32,7 @@ main p{margin:0 0 18px;min-height:3em}
 main a:focus-visible{outline:4px solid var(--ink);outline-offset:-8px}
 footer{max-width:1240px;margin:auto;padding:24px 20px 40px;color:var(--sub);font-size:15px}
 footer p{margin:0;max-width:75ch}
+@media(min-width:761px) and (max-width:1099px){main{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
   header{padding:18px 16px;gap:14px}header img{width:78px}
   main{grid-template-columns:1fr}
@@ -49,6 +51,7 @@ footer p{margin:0;max-width:75ch}
   <div><h1>O que vamos imprimir hoje?</h1><p>Escolha a peça, monte do seu jeito, veja em 3D e baixe o arquivo para a impressora.</p></div>
 </header>
 <main>
+  <a class="escolar" href="/3d/kit-escolar"><img src="comum/foto-kit-escolar.webp" alt=""><div><h2>Volta às aulas</h2><p>Porta-lápis, estojos, etiqueta e pecinhas com o nome da criança.</p><span class="ir">Montar kit escolar</span></div></a>
   <a class="canecas" href="/3d/canecas"><img src="comum/foto-canecas.webp" alt=""><div><h2>Canecas</h2><p>Para encaixar lata ou copo, com nome, faixas e desenho. Não é para bebida quente.</p><span class="ir">Montar caneca</span></div></a>
   <a class="vasos" href="/3d/vasos"><img src="comum/foto-vasos.webp" alt=""><div><h2>Vasos</h2><p>Formatos, texturas e cores, com prato ou vaso interno.</p><span class="ir">Montar vaso</span></div></a>
   <a class="kit" href="/3d/kit-pet"><img src="comum/foto-kit-pet.webp" alt=""><div><h2>Kit pet</h2><p>Plaquinha de coleira e chaveiro igual para o tutor.</p><span class="ir">Montar kit</span></div></a>
