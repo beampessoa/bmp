@@ -11,7 +11,7 @@
    ========================================================= */
 
 /* [Peça] */
-peca = "caneca";        // [caneca, gabarito]
+peca = "caneca";        // [caneca, gabarito, plaquinha]
 // Separar o que é saliente permite dar outra cor no fatiador
 parte = "tudo";         // [tudo, corpo, relevo]
 
@@ -84,6 +84,24 @@ escudo_esp = 2.2;       // [1.2:0.2:4]
 // Folga por lado, na placa (mm)
 escudo_folga = 0.25;    // [0.1:0.05:0.6]
 
+/* [Nome colado] */
+// O copo sai com um encaixe padrão e o nome sai à parte, numa
+// plaquinha fina. Impressa deitada, ela dobra com a mão e serve em
+// qualquer copo, porque o encaixe tem sempre o mesmo tamanho.
+nome_placa = false;
+// Plaquinha: largura, altura e espessura (mm)
+np_larg = 72;
+np_alt  = 24;
+np_esp  = 0.8;
+// Raio dos cantos (mm)
+np_canto = 5;
+// Folga por lado no encaixe (mm)
+np_folga = 0.3;
+// Fundura do encaixe: a plaquinha mais a cola (mm)
+np_prof = 0.9;
+// Fundura da segunda cor (mm)
+np_cor  = 0.6;
+
 /* [Estampa] */
 // Ligado quando um SVG de estampa é enviado
 estampa_svg = false;
@@ -147,6 +165,8 @@ escudo_pts    = [];
 escudo_paths  = [];
 estampa_pts   = [];
 estampa_paths = [];
+// Nome e desenho da plaquinha: [pontos, caminhos, reforço do traço]
+nome_letras   = [];
 
 // No navegador este arquivo é injetado com os contornos.
 // Fora dele não existe, e o OpenSCAD apenas avisa e segue —
@@ -344,6 +364,72 @@ module gabarito() {
 }
 
 // ---------------------------------------------------------
+// Nome colado
+//
+// A plaquinha é um retângulo plano. Num copo cônico, um retângulo
+// enrolado não segue uma altura só: ele faz uma curva. Por isso o
+// encaixe é o retângulo planificado e enrolado ponto a ponto, e não
+// um setor de anel.
+np_z    = (fim_inf + Zcorpo) / 2;           // meio do corpo livre
+np_dir  = letra_ang - 90;                   // mesma posição do nome gravado
+np_sen  = (reZ(altura) - reZ(0)) / norm([reZ(altura) - reZ(0), altura]);
+np_cos  = sqrt(1 - np_sen * np_sen);
+np_meio = np_prof - np_esp / 2;             // a linha que não estica ao dobrar
+np_r0   = reZ(np_z) - np_meio;
+// (u, v) no plano da plaquinha -> [ângulo, altura]
+function np_enrola(u, v) = np_sen < 0.001
+    ? [u / np_r0 * 180 / PI, np_z + v]
+    : let (g = np_r0 / np_sen, rho = norm([u, g + v]))
+        [atan2(u, g + v) / np_sen, np_z + (rho - g) * np_cos];
+
+module encaixe_nome() {
+    W = np_larg / 2 + np_folga;
+    H = np_alt / 2 + np_folga;
+    c = np_canto + np_folga;
+    nq = 6;  nu = 48;
+    canto = [for (i = [0 : nq]) [W - c + c * sin(90 * i / nq), H - c + c * cos(90 * i / nq)]];
+    linhas = concat([for (i = [0 : nq]) [canto[i][0], -canto[i][1]]],
+                    [for (k = [1 : 5]) [W, -(H - c) + 2 * (H - c) * k / 6]],
+                    [for (i = [nq : -1 : 0]) canto[i]]);
+    nv = len(linhas) - 1;
+    pts = [for (fora = [0, 1], l = linhas, i = [0 : nu])
+        let (q = np_enrola(-l[0] + 2 * l[0] * i / nu, l[1]),
+             r = reZ(q[1]) + (fora == 1 ? 0.6 : -np_prof))
+        [r * cos(q[0]), r * sin(q[0]), q[1]]];
+    f = (nv + 1) * (nu + 1);
+    function k(j, i) = j * (nu + 1) + i;
+    rotate([0, 0, np_dir]) polyhedron(pts, concat(
+        [for (j = [0 : nv - 1], i = [0 : nu - 1]) each
+            [[k(j,i), k(j,i+1), k(j+1,i+1)], [k(j,i), k(j+1,i+1), k(j+1,i)],
+             [f+k(j,i), f+k(j+1,i+1), f+k(j,i+1)], [f+k(j,i), f+k(j+1,i), f+k(j+1,i+1)]]],
+        [for (i = [0 : nu - 1]) each
+            [[k(0,i), f+k(0,i), f+k(0,i+1)], [k(0,i), f+k(0,i+1), k(0,i+1)],
+             [k(nv,i), f+k(nv,i+1), f+k(nv,i)], [k(nv,i), k(nv,i+1), f+k(nv,i+1)]]],
+        [for (j = [0 : nv - 1]) each
+            [[k(j,0), f+k(j+1,0), f+k(j,0)], [k(j,0), k(j+1,0), f+k(j+1,0)],
+             [k(j,nu), f+k(j,nu), f+k(j+1,nu)], [k(j,nu), f+k(j+1,nu), k(j+1,nu)]]]));
+}
+
+module np_letras() {
+    for (g = nome_letras)
+        if (g[2] > 0) offset(r = g[2], $fn = 24) polygon(g[0], g[1]);
+        else polygon(g[0], g[1]);
+}
+module plaquinha() {
+    module chapa() {
+        offset(r = np_canto, $fn = 64)
+            square([np_larg - 2 * np_canto, np_alt - 2 * np_canto], center = true);
+    }
+    if (parte != "relevo") difference() {
+        linear_extrude(np_esp) chapa();
+        if (parte == "corpo")
+            translate([0, 0, np_esp - np_cor]) linear_extrude(np_cor + 1) np_letras();
+    }
+    if (parte == "relevo")
+        translate([0, 0, np_esp - np_cor]) linear_extrude(np_cor) np_letras();
+}
+
+// ---------------------------------------------------------
 // Estampa: o mesmo desenho repetido numa grade em volta do
 // corpo. Todos os prismas entram num único union e só então
 // são cortados pela casca — uma booleana para a estampa
@@ -371,7 +457,9 @@ function livre(a) =
         (escudo_svg ? meio_ang(escudo_larg) : escudo_ang / 2) + meio_ang(estampa_tam) + 4)
     &&
     (!alca || dist_ang(a, 0) >
-        meio_ang(alca_larg * alca_pe) + meio_ang(estampa_tam) + 4);
+        meio_ang(alca_larg * alca_pe) + meio_ang(estampa_tam) + 4)
+    &&
+    (!nome_placa || dist_ang(a, letra_ang) > np_larg / 2 / np_r0 * 180 / PI + meio_ang(estampa_tam) + 4);
 
 module estampa_solida() {
     z0 = fim_inf + estampa_margem;
@@ -490,7 +578,7 @@ module gravar(txt, raio, z, tam, prof_, ang, arco_max, rel) {
 }
 
 module gravacoes(tipo) {
-    if (na_passada(relevo, tipo))
+    if (!nome_placa && na_passada(relevo, tipo))
         gravar(texto, reZ(letra_z), letra_z, letra_tam, prof, letra_ang, arco_disp, relevo);
 
     if (faixa && na_passada(faixa_relevo, tipo)) {
@@ -519,6 +607,7 @@ module corpo_sem_relevo() {
             if (alca) puxador();
         }
         if (escudo) rebaixo();
+        if (nome_placa) encaixe_nome();
         estampa("baixo");
         gravacoes("baixo");
     }
@@ -537,5 +626,6 @@ module caneca() {
     else { corpo_sem_relevo(); relevos(); }
 }
 
-if (peca == "gabarito") gabarito();
+if (peca == "gabarito")       gabarito();
+else if (peca == "plaquinha") plaquinha();
 else                    caneca();

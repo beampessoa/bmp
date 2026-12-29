@@ -61,7 +61,7 @@ function reforco(g, em) {
   return Math.min(quer, pode);
 }
 
-function compor(fonte, linhas, em) {
+export function compor(fonte, linhas, em) {
   const letras = [];
   const alt = fonte.H * em;
   const passo = alt * 1.42;

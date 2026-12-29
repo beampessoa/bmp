@@ -1,4 +1,5 @@
 import * as THREE from '../comum/three.module.min.js';
+import * as Placa from './plaquinha.js';
 
 /* ============================================================
    1. Campos. Esta lista descreve a interface inteira, cada
@@ -38,6 +39,12 @@ const CAMPOS = [
   { grupo:'Escudo', nome:'escudo_esp',   rotulo:'Espessura da placa', un:'mm', min:1.2, max:4,   passo:0.2,  valor:2.2 },
   { grupo:'Escudo', nome:'escudo_folga', rotulo:'Folga por lado',     un:'mm', min:0.1, max:0.6, passo:0.05, valor:0.25 },
 
+  { grupo:'Nome colado', nome:'nome_placa', tipo:'booleano', rotulo:'Copo de estoque, com encaixe para o nome', valor:false },
+  { grupo:'Nome colado', nome:'np_tema', so:'site', tipo:'opcao', rotulo:'Desenho ao lado do nome',
+    opcoes:[['nenhum','Só o nome'],['dinossauro','Dinossauro'],['estrela','Estrela'],['vagalume','Vaga-lume elétrico']], valor:'nenhum' },
+  { grupo:'Nome colado', nome:'np_fonte', so:'site', tipo:'opcao', rotulo:'Letra',
+    opcoes:[['divertida','Divertida'],['redondinha','Redondinha'],['fofinha','Fofinha'],['classica','Clássica']], valor:'divertida' },
+
   { grupo:'Estampa', nome:'svg_estampa', tipo:'arquivo', rotulo:'Motivo (.svg)',
     chave:'estampa', flag:'estampa_svg' },
   { grupo:'Estampa', nome:'estampa_tam',    rotulo:'Largura do motivo', un:'mm', min:4,   max:40, passo:0.5, valor:14 },
@@ -60,7 +67,7 @@ const CAMPOS = [
   { grupo:'Alça', nome:'alca_incl',    rotulo:'Inclinação do braço de baixo', un:'°', min:20, max:60, passo:1, valor:45 },
   { grupo:'Alça', nome:'alca_embutir', rotulo:'Entrada na parede', un:'mm', min:1, max:5, passo:0.1, valor:2.5 },
 
-  { grupo:'Gravação no corpo', nome:'texto',  tipo:'texto', rotulo:'Nome no corpo', valor:'Nome' },
+  { grupo:'Gravação no corpo', nome:'texto',  tipo:'texto', rotulo:'Nome', valor:'Nome' },
   { grupo:'Gravação no corpo', nome:'relevo', tipo:'opcao', rotulo:'Relevo',
     opcoes:[['embutido','Embutido (liso, outra cor)'],['baixo','Escavado'],['alto','Saliente']], valor:'embutido' },
   { grupo:'Gravação no corpo', nome:'letra_tam',  rotulo:'Altura da letra', un:'mm', min:4,   max:30,  passo:1,   valor:11 },
@@ -137,7 +144,7 @@ const ACABAMENTO = {
   faixa_rel:1.4, faixa_raio:1.2, garganta:0.6,
   alca:true, alca_raio:3, alca_raiz:4, alca_pe:1.8, alca_incl:45, alca_embutir:2.5,
   escudo:true, escudo_prof:1.6, escudo_esp:2.2, escudo_folga:0.25,
-  separar:true, formato:'3mf',
+  separar:true, formato:'3mf', nome_placa:false,
 };
 
 const TEXTOS_TURMA = {
@@ -149,6 +156,9 @@ const TEXTOS_TURMA = {
 const SEM_TEXTO = {
   texto_inf_1:'', texto_inf_2:'', texto_inf_3:'', texto_sup:'', texto:'',
 };
+
+// Copo liso para deixar pronto. O nome sai depois, numa plaquinha que cola.
+const ESTOQUE = { ...SEM_TEXTO, texto:'Nome', escudo:false, nome_placa:true };
 
 const TRES_CORES = { cores:'lilás,rosa,lilás,branco,lilás,branco' };
 const DUAS_CORES = { cores:'lilás,lilás,lilás,branco,branco,lilás' };
@@ -166,6 +176,10 @@ const PREDEFINIDOS = {
   'Copo 473 · 3 cores': { ...CORPO_STANLEY, ...ACABAMENTO, ...TEXTOS_TURMA, ...TRES_CORES },
   'Copo 473 · 2 cores': { ...CORPO_STANLEY, ...ACABAMENTO, ...TEXTOS_TURMA, ...DUAS_CORES },
   'Copo 473 · neutro':        { ...CORPO_STANLEY, ...ACABAMENTO, ...SEM_TEXTO,    ...UMA_COR },
+
+  'Caneca · estoque':   { ...CORPO_CANECA,  ...ACABAMENTO, ...ESTOQUE, ...UMA_COR },
+  'Lata 473 · estoque': { ...CORPO_LATA,    ...ACABAMENTO, ...ESTOQUE, ...UMA_COR },
+  'Copo 473 · estoque': { ...CORPO_STANLEY, ...ACABAMENTO, ...ESTOQUE, ...UMA_COR },
 
   'Tudo cavado':{ faixa_modo_inf:'baixa', faixa_modo_sup:'baixa', faixa_rel:1.2, faixa_raio:0.8, garganta:0, faixa_relevo:'embutido' },
   'Aro no topo':{ faixa_modo_inf:'baixa', faixa_modo_sup:'alta', faixa_rel:1.4, faixa_relevo:'embutido' },
@@ -209,7 +223,7 @@ function paraOpenscad(extra){
   const p = {};
   for (const c of CAMPOS) {
     if (c.tipo === 'arquivo') p[c.flag] = !!svgs[c.chave];
-    else p[c.nome] = estado[c.nome];
+    else if (c.so !== 'site') p[c.nome] = estado[c.nome];
   }
   return Object.assign(p, extra);
 }
@@ -218,6 +232,17 @@ function paraOpenscad(extra){
 function alturaEscudo(){
   if (svgs.escudo && props.escudo) return estado.escudo_larg / props.escudo;
   return estado.escudo_alt;
+}
+
+// Meio do corpo livre, entre as faixas: é onde fica o encaixe do nome.
+function meioDoCorpo(){
+  const s = estado, alta_s = s.faixa_modo_sup !== 'baixa', sup_on = s.faixa && s.faixa_sup_h > 0;
+  const hs = s.faixa ? [s.faixa_inf_1, s.faixa_inf_2, s.faixa_inf_3].filter(h => h > 0) : [];
+  const chanfro = Math.max(0.05, Math.min(s.chanfro, s.parede, s.fundo, s.altura / 4));
+  const baixo = hs.length ? hs.reduce((x, y) => x + y, 0) + hs.length * 1.2 : chanfro;
+  const rrt = (s.parede + (sup_on && alta_s ? s.faixa_rel : 0)) / 2;
+  const cima = sup_on ? s.altura - rrt - s.faixa_sup_h - 1.2 : s.altura - rrt;
+  return (baixo + cima) / 2;
 }
 
 /* ============================================================
@@ -355,6 +380,26 @@ function validar(){
     if (s.escudo_folga < 0.2) a.push('Folga abaixo de 0,2 mm: a placa pode não entrar nem quente.');
   }
 
+  // ---- nome colado
+  if (s.nome_placa) {
+    const P = Placa.PLACA, z = meioDoCorpo(), meia = P.larg / 2 + 0.3, alt = P.alt / 2 + 0.3;
+    if (z + alt + 1 > topo_corpo || z - alt - 1 < fim_inf)
+      e.push('O encaixe do nome não cabe entre as faixas. Aumente a altura ou diminua as faixas.');
+    if (P.prof >= s.parede - 0.8)
+      e.push(`O encaixe do nome tem ${P.prof} mm de fundura e pede parede de ${(P.prof + 0.9).toFixed(1)} mm ou mais.`);
+    const longe = (a, b) => Math.abs((((a - b + 180) % 360) + 360) % 360 - 180);
+    const graus = (mm) => mm / re_ * 180 / Math.PI, dir = s.letra_ang - 90;
+    if (s.alca && longe(dir, 0) < graus(meia) + graus(s.alca_larg * s.alca_pe / 2) + 3)
+      e.push('O encaixe do nome bate na alça. Mude a Posição em "Gravação no corpo".');
+    if (s.escudo) {
+      const ze = s.altura * 0.58, he = alturaEscudo() / 2;
+      const lado = svgs.escudo ? longe(dir, 90) < graus(meia) + graus(s.escudo_larg / 2) + 2
+                               : longe(dir, 180) < graus(meia) + s.escudo_ang / 2 + 2;
+      if (lado && Math.abs(z - ze) < alt + he + 1) e.push('O encaixe do nome bate no rebaixo do escudo. Desligue o escudo ou mude a posição do nome.');
+    }
+    if (re_ < 33) e.push('Copo estreito demais: a plaquinha pode quebrar ao dobrar. Use 60 mm de diâmetro interno ou mais.');
+  }
+
   // ---- estampa
   if (svgs.estampa) {
     const z0 = fim_inf + s.estampa_margem;
@@ -378,7 +423,7 @@ function validar(){
   }
 
   // ---- gravação
-  const n = (s.texto || '').length;
+  const n = s.nome_placa ? 0 : (s.texto || '').length;
   if (n > 0) {
     if (s.letra_z + s.letra_tam/2 > topo_corpo)
       a.push('O nome invade a faixa de cima. Para escrever na faixa, use o bloco "Texto nas faixas".');
@@ -621,7 +666,7 @@ function desenharChips(){
       if (ev.target.classList.contains('apagar')) {
         const m = meusModelos(); delete m[nome]; gravarModelos(m); desenharChips();
       } else {
-        aplicarValores(meus[nome]);
+        aplicarValores({ nome_placa:false, ...meus[nome] });
       }
     });
     chips.appendChild(b);
@@ -638,7 +683,7 @@ function aplicarValores(valores){
     const rot = document.getElementById('v-' + c.nome);
     if (rot) rot.textContent = `${estado[c.nome]} ${c.un ?? ''}`;
   }
-  guardar(); atualizarLeitura(); atualizarPintura(); situacao('ocupado', 'aguardando…'); agendarRender();
+  guardar(); rotularBotao(); atualizarLeitura(); atualizarPintura(); situacao('ocupado', 'aguardando…'); agendarRender();
 }
 
 document.getElementById('btn-zerar').addEventListener('click', () => {
@@ -790,11 +835,12 @@ function comoScad(nome, r){
 }
 
 // Os desenhos ficam fora do estado: são grandes demais para a URL.
+let letrasPlaca = [];
 const svgs  = {};
 const props = {};
 
 function arquivosScad(){
-  return { 'svg_dados.scad': comoScad('escudo', svgs.escudo) + comoScad('estampa', svgs.estampa) };
+  return { 'svg_dados.scad': comoScad('escudo', svgs.escudo) + comoScad('estampa', svgs.estampa) + Placa.paraScad(letrasPlaca) };
 }
 
 for (const c of CAMPOS.filter(x => x.tipo === 'arquivo')) {
@@ -840,7 +886,8 @@ painel.addEventListener('input', (ev) => {
   guardar();
   atualizarLeitura();
   atualizarPintura();
-  if (c.nome === 'formato') { rotularBotao(); return; }
+  rotularBotao();
+  if (c.nome === 'formato') return;
   if (c.nome === 'preco_kg') return;   // custo não muda a geometria
   situacao('ocupado', 'aguardando…');
   agendarRender();
@@ -882,7 +929,7 @@ cena.add(chao);
 
 const material = new THREE.MeshStandardMaterial({ color:0xa97bc0, roughness:0.5, metalness:0.05 });
 const materialRelevo = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:0.5, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
-let malha = null, malhaRelevo = null;
+let malha = null, malhaRelevo = null, malhasPlaca = [];
 
 let giro = 2.75, inclina = 1.15, distancia = 320;
 let arrastando = false, ux = 0, uy = 0;
@@ -1016,7 +1063,15 @@ const corpoEl   = document.body;
 const estadoEl  = document.getElementById('estado');
 const diagEl    = document.getElementById('diagnostico');
 const btnStl    = document.getElementById('btn-stl');
-function rotularBotao(){ btnStl.textContent = 'Exportar ' + (estado.formato === '3mf' ? '3MF' : 'STL'); }
+function rotularBotao(){
+  btnStl.textContent = (estado.nome_placa && estado.peca === 'caneca' ? 'Exportar copo ' : 'Exportar ') + (estado.formato === '3mf' ? '3MF' : 'STL');
+  document.getElementById('btn-placa').hidden = !(estado.nome_placa && estado.peca === 'caneca');
+  // Com o nome colado, o campo do nome fica junto do desenho, e o copo vira de frente para ele.
+  const nome = document.querySelector('[data-campo=texto]'), casa = document.querySelector(`[data-campo=${estado.nome_placa ? 'nome_placa' : 'relevo'}]`);
+  if (nome.dataset.casa === String(estado.nome_placa)) return;
+  nome.dataset.casa = estado.nome_placa;
+  if (estado.nome_placa) { casa.after(nome); giro = 2.95; } else casa.before(nome);
+}
 const btnScad   = document.getElementById('btn-scad');
 
 let ultimoVolume = 0;
@@ -1044,6 +1099,33 @@ function mostrarDiagnostico(erros, avisos){
   diagEl.insertAdjacentHTML('beforeend', avisos.length > 1 ? `<details><summary>${avisos.length} avisos</summary>${linhas}</details>` : linhas);
 }
 
+/* ---------- Nome colado ---------- */
+const btnPlaca = document.getElementById('btn-placa');
+const comPlaca = () => estado.nome_placa && estado.peca === 'caneca';
+let fontes = null, placaPronta = null;       // { chave, nome, corpo, relevo } da última plaquinha montada
+
+async function montarPlaca(){
+  const chave = JSON.stringify([estado.texto, estado.np_tema, estado.np_fonte]);
+  if (placaPronta && placaPronta.chave === chave) return placaPronta;
+  fontes ??= await (await fetch('../kit-pet/fontes.json')).json();
+  const a = Placa.arrumar(estado.texto, estado.np_tema, fontes[estado.np_fonte] || fontes.divertida);
+  if (a.erro) return { erro: a.erro };
+  letrasPlaca = a.letras;
+  const partes = {};
+  for (const parte of ['corpo', 'relevo']) {
+    const r = await renderizar(paraOpenscad({ peca: 'plaquinha', parte, resolucao: RES_PREVIA }));
+    if (!r.ok) return { erro: 'A plaquinha não montou. ' + traduzErro(r.erro) };
+    partes[parte] = lerSTL(r.stl.buffer);
+    if (partes[parte].length < 9) return { erro: 'A plaquinha saiu vazia. Tente outro nome ou outra letra.' };
+  }
+  return placaPronta = { chave, nome: a.nome, ...partes };
+}
+
+function limparPlaca(){
+  for (const m of malhasPlaca) { cena.remove(m); m.geometry.dispose(); }
+  malhasPlaca = [];
+}
+
 let tarefa = null, ocupado = false;
 
 function agendarRender(){
@@ -1068,6 +1150,8 @@ async function atualizarPrevia(){
   const r = await renderizar(paraOpenscad({ resolucao: RES_PREVIA }));
   // O embutido é liso: sem outra cor ele não aparece na prévia.
   const rel = r.ok && estado.peca === 'caneca' ? await renderizar(paraOpenscad({ resolucao: RES_PREVIA, parte: 'relevo' })) : null;
+  let placa = null;
+  if (r.ok && comPlaca()) try { placa = await montarPlaca(); } catch (e) { placa = { erro: 'As letras da plaquinha não carregaram. Atualize a página.' }; }
   ocupado = false;
 
   if (!r.ok){
@@ -1092,6 +1176,16 @@ async function atualizarPrevia(){
   if (malhaRelevo){ cena.remove(malhaRelevo); malhaRelevo.geometry.dispose(); malhaRelevo = null; }
   const posRel = rel && rel.ok ? lerSTL(rel.stl.buffer) : [];
   if (posRel.length >= 9) cena.add(malhaRelevo = new THREE.Mesh(montar(posRel, malha.geometry.userData.centro), materialRelevo));
+  limparPlaca();
+  btnPlaca.disabled = !(placa && placa.corpo);
+  if (placa && placa.corpo) {
+    const z = meioDoCorpo();
+    for (const [pos, mat] of [[placa.corpo, material], [placa.relevo, materialRelevo]]) {
+      const m = new THREE.Mesh(montar(Placa.enrolar(pos, estado, z), malha.geometry.userData.centro), mat);
+      malhasPlaca.push(m); cena.add(m);
+    }
+  }
+  if (placa && placa.erro) mostrarDiagnostico([placa.erro + ' O copo pode ser baixado sem ela.'], v.avisos);
   alvoY = estado.altura / 2;
 
   btnStl.disabled = false;
@@ -1284,6 +1378,8 @@ btnStl.addEventListener('click', async () => {
 
     for (const p of (separar ? ['corpo', 'relevo'] : ['tudo'])) {
       const r = await renderizar(paraOpenscad({ resolucao: res, parte: p }));
+      // Sem texto nas faixas não há relevo, e o OpenSCAD trata peça vazia como erro.
+      if (!r.ok && p === 'relevo' && /object is empty/i.test(r.log || '')) continue;
       if (!r.ok) { falhou = r; break; }
       const pos = lerSTL(r.stl.buffer);
       if (pos.length < 9) {
@@ -1298,7 +1394,7 @@ btnStl.addEventListener('click', async () => {
     if (falhou) { ultimo = falhou; continue; }
 
     btnStl.disabled = false;
-    const base = estado.peca === 'gabarito' ? 'escudo-placa' : `caneca-${apelido()}`;
+    const base = estado.peca === 'gabarito' ? 'escudo-placa' : comPlaca() ? 'copo-estoque' : `caneca-${apelido()}`;
 
     if (estado.formato === '3mf') {
       const m = para3MF(partes);
@@ -1309,6 +1405,8 @@ btnStl.addEventListener('click', async () => {
         mostrarDiagnostico([], ['No Bambu Studio a peça chega com duas partes: corpo e relevo. '
           + 'Clique na parte "relevo" na árvore de objetos e escolha outro filamento, não precisa pincel.\n'
           + 'Para as faixas, use botão direito → Height range modifier: elas são faixas de altura exatas.']);
+      else if (comPlaca())
+        mostrarDiagnostico([], ['Este copo sai sem nome e serve para qualquer plaquinha. Quando vender, digite o nome e toque em Baixar plaquinha.']);
       else if (separar)
         mostrarDiagnostico([], ['Não há nada para separar. Coloque o texto em "Embutido" '
           + '(ou saliente) para ele virar peça de outra cor.']);
@@ -1335,6 +1433,20 @@ btnStl.addEventListener('click', async () => {
   ], []);
 });
 
+btnPlaca.addEventListener('click', async () => {
+  btnPlaca.disabled = true;
+  situacao('ocupado', 'montando a plaquinha…');
+  const p = await montarPlaca().catch((e) => ({ erro: e.message }));
+  btnPlaca.disabled = false;
+  if (p.erro) { situacao('erro', 'plaquinha'); mostrarDiagnostico([p.erro], []); return; }
+  const m = para3MF([{ nome: 'plaquinha', pos: p.corpo }, { nome: 'nome', pos: p.relevo }]);
+  const base = ['plaquinha', apelido(), estado.np_tema !== 'nenhum' && estado.np_tema].filter(Boolean).join('-');
+  if (!await baixar(m.dados, base + '.3mf', 'model/3mf')) { situacao('pronto', 'nada foi baixado'); return; }
+  situacao('pronto', 'plaquinha salva');
+  mostrarDiagnostico([], ['Imprima a plaquinha deitada, em camadas de 0,2 mm, com a parte "nome" em outra cor. '
+    + 'Ela dobra com a mão. Passe cola instantânea no encaixe, encoste a plaquinha e prenda com fita até secar.']);
+});
+
 // O .scad baixado é o mesmo modelo, com os valores trocados nas
 // próprias linhas em vez de um bloco no fim. Sem isso o OpenSCAD
 // reclama de cada variável reatribuída, e as anotações de
@@ -1348,7 +1460,7 @@ function scadComValores(){
     if (re.test(txt)) txt = txt.replace(re, `$1${lit};`);
   };
 
-  for (const c of CAMPOS) if (c.tipo !== 'arquivo') trocar(c.nome, estado[c.nome]);
+  for (const c of CAMPOS) if (c.tipo !== 'arquivo' && c.so !== 'site') trocar(c.nome, estado[c.nome]);
   trocar('escudo_svg',  !!svgs.escudo);
   trocar('estampa_svg', !!svgs.estampa);
   trocar('resolucao',   estado.res_export);
@@ -1356,7 +1468,7 @@ function scadComValores(){
 
   // Os contornos entram no lugar das listas vazias, e o include
   // some — o arquivo passa a ser autossuficiente.
-  const dados = comoScad('escudo', svgs.escudo) + comoScad('estampa', svgs.estampa);
+  const dados = comoScad('escudo', svgs.escudo) + comoScad('estampa', svgs.estampa) + Placa.paraScad(letrasPlaca);
   for (const linha of dados.trim().split('\n')) {
     const nome = linha.slice(0, linha.indexOf(' ='));
     const re = new RegExp('^(' + nome + '\\s*=\\s*)[^;]*;', 'm');

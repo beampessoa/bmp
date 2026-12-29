@@ -102,5 +102,8 @@ details .a{margin-top:8px}
   .diagnostico{left:12px; right:12px; top:12px}
   .acoes{position:static; padding:10px 16px; background:var(--bg); border-top:1px solid var(--linha)}
   .acoes .principal{flex:1}
+  .acoes:has(#btn-placa:not([hidden])){flex-wrap:wrap}
+  .acoes:has(#btn-placa:not([hidden])) .principal{flex:1 0 100%; order:-1}
+  .acoes:has(#btn-placa:not([hidden])) #btn-placa{flex:1}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
