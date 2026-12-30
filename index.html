@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* IDEA: as quatro cores do aço revenido (palha, bronze, púrpura e azul), cada uma é uma porta. */
+/* IDEA: as cores do aço revenido (palha, bronze e púrpura), cada uma é uma porta. */
 :root{color-scheme:dark;--noite:#14121c;--claro:#f6f3fb}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -17,13 +17,13 @@ header,footer{display:flex;align-items:center;justify-content:space-between;gap:
 header{height:84px;flex:none}
 h1{margin:0;font:800 40px/1 Sora,system-ui,sans-serif;letter-spacing:-.04em}
 header a{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:22px;background:var(--claro);color:var(--noite);font-weight:600;text-decoration:none}
-nav{flex:1 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:440px}
+nav{flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:440px}
 nav a{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:28px 24px 30px;background:var(--f);color:var(--t);text-decoration:none;overflow:hidden}
 nav svg,nav img{display:block;width:100%;height:min(38vh,300px);object-fit:contain;transition:transform .3s}
 nav a:hover svg,nav a:hover img{transform:translateY(-8px)}
 h2{margin:0;font:800 clamp(28px,3.1vw,44px)/1.05 Sora,system-ui,sans-serif;letter-spacing:-.03em}
 nav p{margin:8px 0 0;max-width:26ch}
-.palha{--f:#f2c14e;--t:#2a1c00}.bronze{--f:#e98245;--t:#2b1000}.purpura{--f:#73378f;--t:#fff}.azul{--f:#2653c4;--t:#fff}
+.palha{--f:#f2c14e;--t:#2a1c00}.bronze{--f:#e98245;--t:#2b1000}.purpura{--f:#73378f;--t:#fff}
 a:focus-visible{outline:4px solid var(--claro);outline-offset:-6px}
 header a:focus-visible,footer a:focus-visible{outline-offset:3px}
 footer{flex-wrap:wrap;justify-content:flex-start;padding-block:16px calc(16px + env(safe-area-inset-bottom,0px))}
@@ -54,10 +54,6 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--clar
   <a class="purpura" href="plano">
     <svg viewBox="0 0 200 200" aria-hidden="true"><path d="M8 188v-32h46v-34h46V88h46V54h46v134Z" fill="#e3c4f2"/><path d="M8 156h46v9H8Zm46-34h46v9H54Zm46-34h46v9h-46Zm46-34h46v9h-46Z" fill="#fff"/><path d="M170 54V10" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M170 11 134 23l36 13Z" fill="#f2c14e"/></svg>
     <div><h2>Plano</h2><p>Um degrau de cada vez.</p></div>
-  </a>
-  <a class="azul" href="3d">
-    <img src="3d/comum/foto-vasos.webp" alt="">
-    <div><h2>3D</h2><p>Kit volta às aulas, canecas, vasos e kit pet para imprimir.</p></div>
   </a>
 </nav>
 <footer><a href="https://printilda.bmp.dev.br/">Loja da Printilda</a><a href="https://printilda.bmp.dev.br/calculadora.html">Calculadora de preço 3D</a></footer>
